@@ -115,31 +115,76 @@ html[data-brand='refreshed']:not([data-theme='dark']) {
 }
 
 /* ---------- Tokens: dark ---------- */
-/* The dark theme stays neutral black and grey (theme.css); Beige Linen takes the place of the old gold */
+/* The dark theme stays neutral black and grey (theme.css). Buttons and selected states are EPIISOD
+   Green with sand text; Sage Green is the accent (labels, eyebrows); hairlines and icons are Beige Linen */
 html[data-brand='refreshed'][data-theme='dark'] {
   --line-edge: rgba(230, 213, 185, 0.18);
   --hairline: rgba(230, 213, 185, 0.16);
-  --accent-text: #e6d5b9;
+  --accent-text: #abc8a1;
   --bronze-300: #e6d5b9;
   --bronze-400: #e6d5b9;
   --bronze-500: #d6c19e;
   --line-in-white: #e6d5b9;
   --menu-text: #e6d5b9;
-  --bronze-600: #e6d5b9;
-  --bronze-700: #d6c19e;
-  --gold: #e6d5b9;
-  --on-gold: #1f1f1f;
+  /* Selected chips, hover fills and focus: green */
+  --bronze-600: #014d42;
+  --bronze-700: #014d42;
+  --gold: #014d42;
+  --on-gold: #f2f0ef;
 }
 
-/* A fill drawn in the old bronze-700 carries white text; on Beige Linen it takes dark text */
+/* Main buttons in the dark: green with sand text, a Sage Green hairline to lift them off the black */
 html[data-brand='refreshed'][data-theme='dark'] body :is(
+    .enquiry-pill__link,
+    .about-button,
+    .contact-form__submit,
+    .room-book__submit,
+    .menu-panel__cta,
+    .nav__cta,
+    .why-living__button,
+    .chat-button,
+    .chat__send,
+    .chat-chip.is-on,
+    .promo-banner__button--solid,
+    .property-hero__cta--experience,
     .room-search__submit,
     .stay-connected__submit.is-ready,
     .location-card__link--experience:hover,
     .blog-tag--1,
     .room-button:hover
   ) {
+  background: var(--brand-green);
+  border-color: var(--brand-sage);
+  color: var(--brand-sand);
+}
+
+html[data-brand='refreshed'][data-theme='dark'] body :is(
+    .enquiry-pill__link,
+    .about-button,
+    .contact-form__submit,
+    .room-book__submit,
+    .menu-panel__cta,
+    .nav__cta,
+    .why-living__button,
+    .chat-button,
+    .chat__send,
+    .promo-banner__button--solid,
+    .property-hero__cta--experience,
+    .room-search__submit,
+    .stay-connected__submit.is-ready
+  ):hover {
+  background: var(--brand-green-deep);
+  border-color: var(--brand-sage);
+  color: var(--brand-sand);
+}
+
+/* Counts and thumbnails on a Beige Linen fill take dark text; a selected (green) chip's count stays sand */
+html[data-brand='refreshed'][data-theme='dark'] body :where(.place-chip__count, .place-row__thumb) {
   color: #1f1f1f;
+}
+
+html[data-brand='refreshed'][data-theme='dark'] body :is(.place-chip.is-on .place-chip__count, .place-fold--phone .place-chip__count) {
+  color: var(--brand-sand);
 }
 
 /* ---------- Type (prototype settings: Font) ---------- */
@@ -182,6 +227,9 @@ html[data-font='mixed'] {
 /* ---------- Main buttons: EPIISOD Green with sand text ---------- */
 html[data-brand='refreshed']:not([data-theme='dark']) body :is(
     .enquiry-pill__link,
+    .about-button,
+    .contact-form__submit,
+    .room-book__submit,
     .menu-panel__cta,
     .nav.is-open .nav__cta,
     .nav.is-scrolled .nav__cta,
@@ -203,6 +251,9 @@ html[data-brand='refreshed']:not([data-theme='dark']) body :is(
 
 html[data-brand='refreshed']:not([data-theme='dark']) body :is(
     .enquiry-pill__link,
+    .about-button,
+    .contact-form__submit,
+    .room-book__submit,
     .menu-panel__cta,
     .nav.is-open .nav__cta,
     .nav.is-scrolled .nav__cta,
