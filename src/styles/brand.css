@@ -73,6 +73,8 @@ html[data-brand='refreshed'] {
 }
 
 /* ---------- Tokens: light ---------- */
+/* Green is kept for the main buttons and selected states (--gold); everything else is sand,
+   linen, near-black and Oak Brown */
 html[data-brand='refreshed']:not([data-theme='dark']) {
   /* Sand to linen: pages, bands, fills and hairlines (the old bronze ramp) */
   --bronze-100: #f2f0ef;
@@ -80,9 +82,10 @@ html[data-brand='refreshed']:not([data-theme='dark']) {
   --bronze-300: #ece2d1;
   --bronze-400: #e6d5b9;
   --bronze-500: #d6c19e;
-  /* The old gold: now EPIISOD Green, and its hover a deeper green */
-  --bronze-600: #014d42;
-  --bronze-700: #013a32;
+  /* Hover borders, focus rings, chips and small fills: near-black */
+  --bronze-600: #2b2a28;
+  --bronze-700: #1f1f1f;
+  /* Main buttons and selected states: EPIISOD Green */
   --gold: #014d42;
   --on-gold: #f2f0ef;
   --line-in-white: #dccbad;
@@ -94,22 +97,22 @@ html[data-brand='refreshed']:not([data-theme='dark']) {
   --surface-3: #f2f0ef;
   --surface-4: #ebe5dc;
   --surface-white: #ffffff;
-  --accent-text: #014d42;
-  /* Dark areas (footer, menus, dark bands) are EPIISOD Green; text is a green so deep it reads as ink */
-  --royal-chocolate-700: #014d42;
-  --royal-chocolate-600: #013d35;
-  --royal-chocolate-500: #4e625d;
-  --royal-chocolate-400: #85958f;
+  /* Labels, eyebrows and text links: Oak Brown */
+  --accent-text: #824e2f;
+  /* Text and the dark bands: a neutral near-black */
+  --royal-chocolate-700: #1f1f1f;
+  --royal-chocolate-600: #2b2a28;
+  --royal-chocolate-500: #5e5b57;
+  --royal-chocolate-400: #8f8b85;
   --royal-chocolate-300: #e0d6c6;
   --royal-chocolate-200: #ebe5dc;
-  --ink: #014d42;
-  --text-strong: #0d2b26;
-  --text-mid: #1b3a34;
-  --text-soft: #4e625d;
-  --ink-rgb: 1, 77, 66;
-  --ink-deep-rgb: 1, 46, 40;
-  --ink-soft-rgb: 1, 61, 53;
-  --scrim-ink: 4, 22, 19;
+  --ink: #1f1f1f;
+  --text-strong: #1f1f1f;
+  --text-mid: #2e2d2b;
+  --text-soft: #5e5b57;
+  --ink-rgb: 31, 31, 31;
+  --ink-deep-rgb: 17, 17, 17;
+  --ink-soft-rgb: 26, 26, 26;
   --error-500: #b4441c;
 }
 
@@ -166,11 +169,12 @@ html[data-brand='refreshed'][data-lang='hi'] :is(h1, h2, h3, h4, .type-h1, .type
   font-family: 'Albert Sans', 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', sans-serif;
 }
 
-/* ---------- Buttons drawn in a light token: green with sand text ---------- */
+/* ---------- Main buttons: EPIISOD Green with sand text ---------- */
 html[data-brand='refreshed']:not([data-theme='dark']) body :is(
     .enquiry-pill__link,
     .menu-panel__cta,
     .nav.is-open .nav__cta,
+    .nav.is-scrolled .nav__cta,
     .nav--dark .nav__cta,
     .nav--cream .nav__cta,
     .why-living__button,
@@ -178,7 +182,9 @@ html[data-brand='refreshed']:not([data-theme='dark']) body :is(
     .chat__send,
     .chat-chip.is-on,
     .promo-banner__button--solid,
-    .property-hero__cta--experience
+    .property-hero__cta--experience,
+    .room-search__submit,
+    .stay-connected__submit.is-ready
   ) {
   background: var(--brand-green);
   border-color: var(--brand-green);
@@ -189,13 +195,16 @@ html[data-brand='refreshed']:not([data-theme='dark']) body :is(
     .enquiry-pill__link,
     .menu-panel__cta,
     .nav.is-open .nav__cta,
+    .nav.is-scrolled .nav__cta,
     .nav--dark .nav__cta,
     .nav--cream .nav__cta,
     .why-living__button,
     .chat-button,
     .chat__send,
     .promo-banner__button--solid,
-    .property-hero__cta--experience
+    .property-hero__cta--experience,
+    .room-search__submit,
+    .stay-connected__submit.is-ready
   ):hover {
   background: var(--brand-green-deep);
   border-color: var(--brand-green-deep);
@@ -231,21 +240,26 @@ html[data-brand='refreshed']:not([data-theme='dark']) body .place-chip.is-on .pl
   }
 }
 
+/* Open menus sit on Sand White */
+html[data-brand='refreshed']:not([data-theme='dark']) body .nav.is-open {
+  background: var(--brand-sand);
+}
+
 /* ---------- Accents, sparingly: tags and badges ---------- */
 /* Room badges */
 html[data-brand='refreshed'] body :is(.room-card__tag--offer, .room-tag--offer) {
-  background: var(--brand-green);
+  background: #1f1f1f;
   color: var(--brand-sand);
 }
 
 html[data-brand='refreshed'] body :is(.room-card__tag--popular, .room-tag--popular) {
   background: var(--brand-merino);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
 html[data-brand='refreshed'] body :is(.room-card__tag--promotion, .room-tag--promotion) {
   background: var(--brand-lemon);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
 html[data-brand='refreshed'] body :is(.room-card__tag--soldOut, .room-tag--soldOut) {
@@ -261,24 +275,24 @@ html[data-brand='refreshed'] body :is(.room-card__tag--value, .room-tag--value) 
 /* The map's cluster disc keeps a halo in its own colour */
 html[data-brand='refreshed']:not([data-theme='dark']) body .map-cluster {
   box-shadow:
-    0 0 0 6px rgba(1, 77, 66, 0.25),
+    0 0 0 6px rgba(31, 31, 31, 0.18),
     0 8px 12px rgba(0, 0, 0, 0.18);
 }
 
 /* Blog categories: the six tags in the brand's colours */
 html[data-brand='refreshed'] body .blog-tag--1 {
-  background: var(--brand-green);
+  background: #1f1f1f;
   color: var(--brand-sand);
 }
 
 html[data-brand='refreshed'] body .blog-tag--2 {
   background: var(--brand-lemon);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
 html[data-brand='refreshed'] body .blog-tag--3 {
   background: var(--brand-sage);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
 html[data-brand='refreshed'] body .blog-tag--4 {
@@ -288,26 +302,26 @@ html[data-brand='refreshed'] body .blog-tag--4 {
 
 html[data-brand='refreshed'] body .blog-tag--5 {
   background: var(--brand-merino);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
 html[data-brand='refreshed'] body .blog-tag--6 {
   background: var(--brand-linen);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
 /* Offer tags */
 html[data-brand='refreshed'] body .offer-card__tag--exclusive {
-  background: var(--brand-green);
+  background: #1f1f1f;
   color: var(--brand-sand);
 }
 
 html[data-brand='refreshed'] body .offer-card__tag--direct-debit {
   background: var(--brand-sage);
-  color: var(--brand-green-deep);
+  color: #1f1f1f;
 }
 
-/* ---------- Gold icons drawn as images: EPIISOD Green ---------- */
+/* ---------- Gold icons drawn as images: near-black ---------- */
 /* Small SVGs are inlined in the build (their colour is in the src), named files in development.
    The logo, the token mark and the map marker are left as they are until the new artwork arrives. */
 html[data-brand='refreshed']:not([data-theme='dark']) body img:is(
@@ -330,7 +344,7 @@ html[data-brand='refreshed']:not([data-theme='dark']) body img:is(
     [src*='/loc-active-dot'],
     [src*='/make-it-yours-line']
   ):not([src*='nav-logo'], [src*='token-mark'], [src*='epiisod-marker']) {
-  filter: brightness(0) saturate(100%) invert(22%) sepia(21%) saturate(2034%) hue-rotate(125deg) brightness(96%) contrast(99%);
+  filter: brightness(0) invert(12%);
 }
 
 /* In the dark they turn Sage Green */
