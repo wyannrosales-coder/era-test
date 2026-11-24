@@ -5,12 +5,14 @@ import { PROPERTY_STATE, setPropertyState, type PropertyState } from '../lib/pro
 import {
   resetSettings,
   setBrand,
+  setFont,
   setCorners,
   setTexture,
   setTheme,
   settings,
   subscribeSettings,
   type Brand,
+  type Font,
   type CornerPart,
   type Corners,
   type Texture,
@@ -73,6 +75,14 @@ const BrandPreview = ({ brand }: { brand: Brand }) => (
   </span>
 );
 
+/** A headline and a line of text in each font pairing. */
+const FontPreview = ({ font }: { font: Font }) => (
+  <span className={`settings__font settings__font--${font}`} aria-hidden>
+    <b>Aa</b>
+    <small>Student living</small>
+  </span>
+);
+
 /** A mini page, in the light or dark look. */
 const ThemePreview = ({ mode }: { mode: Theme }) => (
   <span className={`settings__mini settings__mini--${mode}`} aria-hidden>
@@ -96,9 +106,17 @@ const CORNER_ROWS: { part: CornerPart; title: string; help: string }[] = [
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const snapshot = useSyncExternalStore(
     subscribeSettings,
-    () => `${settings.media}|${settings.buttons}|${settings.cards}|${settings.theme}|${settings.texture}|${settings.brand}`,
+    () => `${settings.media}|${settings.buttons}|${settings.cards}|${settings.theme}|${settings.texture}|${settings.brand}|${settings.font}`,
   );
-  const [media, buttons, cards, theme, texture, brand] = snapshot.split('|') as [Corners, Corners, Corners, Theme, Texture, Brand];
+  const [media, buttons, cards, theme, texture, brand, font] = snapshot.split('|') as [
+    Corners,
+    Corners,
+    Corners,
+    Theme,
+    Texture,
+    Brand,
+    Font,
+  ];
   const corners: Record<CornerPart, Corners> = { media, buttons, cards };
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -241,6 +259,26 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             options={[
               { id: 'standard', label: 'Standard', hint: 'Current', preview: <BrandPreview brand="standard" /> },
               { id: 'refreshed', label: 'Refreshed', hint: 'Brand refresh', preview: <BrandPreview brand="refreshed" /> },
+            ]}
+          />
+        </section>
+
+        <section className="settings__group">
+          <div className="settings__group-head">
+            <Icon><path d="M4 16 9 4h2l5 12M6.2 11h7.6" /></Icon>
+            <div>
+              <h3 className="settings__label">Font</h3>
+              <p className="settings__help">Each brand starts with its own font. Mix and match to compare.</p>
+            </div>
+          </div>
+          <Choice<Font>
+            label="Font"
+            value={font}
+            onChange={setFont}
+            options={[
+              { id: 'albert', label: 'Albert Sans', hint: 'Brand refresh', preview: <FontPreview font="albert" /> },
+              { id: 'serif', label: 'Serif', hint: 'Libre Baskerville + DM Sans', preview: <FontPreview font="serif" /> },
+              { id: 'mixed', label: 'Mixed', hint: 'Serif headlines, Albert Sans text', preview: <FontPreview font="mixed" /> },
             ]}
           />
         </section>

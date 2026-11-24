@@ -8,7 +8,10 @@
  * - theme: `light` (the current look) or `dark`;
  * - texture: `on` (a little grain and weave on a few bands) or `off`;
  * - brand: `standard` (today's look) or `refreshed` (the November 2026 brand refresh: Albert Sans
- *   and the new palette, src/styles/brand.css).
+ *   and the new palette, src/styles/brand.css);
+ * - font: `albert` (Albert Sans throughout), `serif` (the original Libre Baskerville headlines
+ *   with DM Sans text) or `mixed` (Libre Baskerville headlines with Albert Sans text). Choosing a
+ *   brand sets its own font (Standard: serif, Refreshed: Albert Sans); the font can then be changed.
  *
  * Whether the other properties are coming soon or all ready lives in prototypeMode.ts,
  * since it changes the pages themselves and so reloads the page.
@@ -17,6 +20,7 @@ export type Corners = 'curved' | 'sharp';
 export type Theme = 'light' | 'dark';
 export type Texture = 'on' | 'off';
 export type Brand = 'standard' | 'refreshed';
+export type Font = 'albert' | 'serif' | 'mixed';
 
 export type CornerPart = 'media' | 'buttons' | 'cards';
 
@@ -27,6 +31,7 @@ const KEYS = {
   theme: 'epiisod-theme',
   texture: 'epiisod-texture',
   brand: 'epiisod-brand',
+  font: 'epiisod-font',
 } as const;
 
 function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
@@ -48,7 +53,10 @@ export const settings = {
   theme: read<Theme>(KEYS.theme, ['light', 'dark'], 'light'),
   texture: read<Texture>(KEYS.texture, ['on', 'off'], 'on'),
   brand: read<Brand>(KEYS.brand, ['standard', 'refreshed'], 'standard'),
+  font: 'serif' as Font,
 };
+const brandFont = (b: Brand): Font => (b === 'refreshed' ? 'albert' : 'serif');
+settings.font = read<Font>(KEYS.font, ['albert', 'serif', 'mixed'], brandFont(settings.brand));
 
 // The frozen v2 site keeps its own look
 const IS_V2 = /^\/v2(\/|$)/.test(window.location.pathname);
@@ -62,6 +70,7 @@ const apply = () => {
   root.dataset.theme = settings.theme;
   root.dataset.texture = settings.texture;
   root.dataset.brand = settings.brand;
+  root.dataset.font = settings.font;
   // The hand-built experience pages have light and dark looks of their own (epiisod-version.js): 2 is light, 1 is dark
   (window as unknown as { __epVer?: { set: (v: string) => void } }).__epVer?.set(settings.theme === 'dark' ? '1' : '2');
 };
@@ -87,7 +96,11 @@ function set<K extends keyof typeof settings>(key: K, value: (typeof settings)[K
 export const setCorners = (part: CornerPart, v: Corners) => set(part, v);
 export const setTheme = (v: Theme) => set('theme', v);
 export const setTexture = (v: Texture) => set('texture', v);
-export const setBrand = (v: Brand) => set('brand', v);
+export const setBrand = (v: Brand) => {
+  set('brand', v);
+  set('font', brandFont(v));
+};
+export const setFont = (v: Font) => set('font', v);
 export const resetSettings = () => {
   setCorners('media', 'curved');
   setCorners('buttons', 'curved');

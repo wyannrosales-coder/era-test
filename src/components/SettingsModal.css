@@ -609,3 +609,53 @@ html.settings-open {
   font-weight: 300;
   color: #014d42;
 }
+
+/* Font previews: a headline and a line of text in each pairing */
+.settings__font {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  height: 64px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line-edge);
+  background: var(--surface-1);
+  color: var(--text-strong);
+}
+
+.settings__font b {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.settings__font small {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-soft);
+}
+
+.settings__font--albert b,
+.settings__font--albert small,
+.settings__font--mixed small {
+  font-family: 'Albert Sans', sans-serif;
+}
+
+.settings__font--albert b {
+  font-weight: 300;
+}
+
+.settings__font--serif b,
+.settings__font--mixed b {
+  font-family: 'Libre Baskerville', Georgia, serif;
+  font-weight: 400;
+}
+
+.settings__font--serif small {
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* Three choices sit in one row */
+.settings__options:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, 1fr);
+}

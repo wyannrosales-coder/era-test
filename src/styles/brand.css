@@ -2,7 +2,8 @@
  * Brand (prototype settings, src/lib/prototypeSettings.ts): `standard` is today's look; `refreshed`
  * is the November 2026 brand refresh ("EPIISOD Brand Refresh", 23 Nov 26):
  *
- * - type: Albert Sans throughout (Light headlines with one italic word, Regular body, Bold);
+ * - type: Albert Sans (Light headlines with one italic word, Regular body, Bold). The font is its
+ *   own setting (data-font), which choosing a brand sets: see the Type section;
  * - base colours: Sand White #F2F0EF (pages) and Beige Linen #E6D5B9 (bands, hairlines);
  * - EPIISOD Green #014D42 for buttons, links and the dark areas (footer, menus, dark bands);
  * - Oak Brown #824E2F and Mahogany #391D13 kept for the warm accents;
@@ -67,9 +68,6 @@ html[data-brand='refreshed'] {
   --brand-sage: #abc8a1;
   --brand-merino: #9dc7d7;
   --brand-hydrangea: #c1cbd0;
-
-  --font-display: 'Albert Sans', system-ui, sans-serif;
-  --font-body: 'Albert Sans', system-ui, sans-serif;
 }
 
 /* ---------- Tokens: light ---------- */
@@ -149,24 +147,41 @@ html[data-brand='refreshed'][data-theme='dark'] {
   --ink-soft-rgb: 10, 17, 15;
 }
 
-/* ---------- Type ---------- */
-/* Headlines: Albert Sans Light, a little less tight than the serif was; the italic word stays */
-html[data-brand='refreshed'] :is(h1, h2, .type-h1, .type-h2, .type-h3, .display-title) {
+/* ---------- Type (prototype settings: Font) ---------- */
+/* Albert Sans throughout: Light headlines, a little less tight than the serif; the italic word stays */
+html[data-font='albert'] {
+  --font-display: 'Albert Sans', system-ui, sans-serif;
+  --font-body: 'Albert Sans', system-ui, sans-serif;
+}
+
+html[data-font='albert'] :is(h1, h2, .type-h1, .type-h2, .type-h3, .display-title) {
   font-weight: 300;
   letter-spacing: -0.025em;
 }
 
-html[data-brand='refreshed'] :is(h1, h2, .type-h1, .type-h2, .type-h3, .display-title) :is(em, i) {
+html[data-font='albert'] :is(h1, h2, .type-h1, .type-h2, .type-h3, .display-title) :is(em, i) {
   font-weight: 300;
 }
 
 /* Chinese and Hindi headlines fall back to a sans, to match Albert Sans */
-html[data-brand='refreshed'][data-lang='zh'] :is(h1, h2, h3, h4, .type-h1, .type-h2, .type-h3, .type-h4, .display-title) {
+html[data-font='albert'][data-lang='zh'] :is(h1, h2, h3, h4, .type-h1, .type-h2, .type-h3, .type-h4, .display-title) {
   font-family: 'Albert Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
 }
 
-html[data-brand='refreshed'][data-lang='hi'] :is(h1, h2, h3, h4, .type-h1, .type-h2, .type-h3, .type-h4, .display-title) {
+html[data-font='albert'][data-lang='hi'] :is(h1, h2, h3, h4, .type-h1, .type-h2, .type-h3, .type-h4, .display-title) {
   font-family: 'Albert Sans', 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', sans-serif;
+}
+
+/* The original pairing: Libre Baskerville headlines, DM Sans text (tokens.css) */
+html[data-font='serif'] {
+  --font-display: 'Libre Baskerville', Baskerville, Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+}
+
+/* Mixed: Libre Baskerville headlines, Albert Sans text */
+html[data-font='mixed'] {
+  --font-display: 'Libre Baskerville', Baskerville, Georgia, serif;
+  --font-body: 'Albert Sans', system-ui, sans-serif;
 }
 
 /* ---------- Main buttons: EPIISOD Green with sand text ---------- */

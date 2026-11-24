@@ -24,23 +24,24 @@ import './navIsland.css';
  */
 /*
  * The experience page names its own faces (DM Sans and Libre Baskerville) all through its
- * stylesheets. With the Refreshed brand both names are pointed at Albert Sans: these faces are
- * declared after the page's own, so they win.
+ * stylesheets. With the Albert Sans font both names are pointed at Albert Sans, and with Mixed
+ * only DM Sans (the text): these faces are declared after the page's own, so they win.
  */
 const ALIAS_ID = 'brand-font-alias';
 const syncBrandFonts = () => {
+  const families = settings.font === 'albert' ? ['DM Sans', 'Libre Baskerville'] : settings.font === 'mixed' ? ['DM Sans'] : [];
+  const key = families.join('|');
   const existing = document.getElementById(ALIAS_ID);
-  if (settings.brand !== 'refreshed') {
-    existing?.remove();
-    return;
-  }
-  if (existing) return;
+  if (existing?.dataset.families === key) return;
+  existing?.remove();
+  if (!families.length) return;
   // One face per weight (the browser only lets a later face replace one with the same descriptors)
   const face = (family: string, style: string, weight: number, url: string) =>
     `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url('${url}') format('woff2');}`;
   const style = document.createElement('style');
   style.id = ALIAS_ID;
-  style.textContent = ['DM Sans', 'Libre Baskerville']
+  style.dataset.families = key;
+  style.textContent = families
     .flatMap((f) =>
       [300, 400, 500, 600, 700].flatMap((w) => [face(f, 'normal', w, albertLatin), face(f, 'italic', w, albertLatinItalic)]),
     )
