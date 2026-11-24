@@ -8,7 +8,10 @@ import '../styles/type.css';
 import '../styles/lux.css';
 import '../styles/theme.css';
 import '../styles/texture.css';
-import '../lib/prototypeSettings';
+import '../styles/brand.css';
+import { settings, subscribeSettings } from '../lib/prototypeSettings';
+import albertLatin from '../assets/fonts/albert-sans-latin-normal.woff2';
+import albertLatinItalic from '../assets/fonts/albert-sans-latin-italic.woff2';
 import './navIsland.css';
 
 /**
@@ -19,6 +22,34 @@ import './navIsland.css';
  * entry gives them the very same <Nav> as every other page: change the nav once and the
  * experience pages follow. The page only needs <div id="site-nav"></div> and this script.
  */
+/*
+ * The experience page names its own faces (DM Sans and Libre Baskerville) all through its
+ * stylesheets. With the Refreshed brand both names are pointed at Albert Sans: these faces are
+ * declared after the page's own, so they win.
+ */
+const ALIAS_ID = 'brand-font-alias';
+const syncBrandFonts = () => {
+  const existing = document.getElementById(ALIAS_ID);
+  if (settings.brand !== 'refreshed') {
+    existing?.remove();
+    return;
+  }
+  if (existing) return;
+  // One face per weight (the browser only lets a later face replace one with the same descriptors)
+  const face = (family: string, style: string, weight: number, url: string) =>
+    `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url('${url}') format('woff2');}`;
+  const style = document.createElement('style');
+  style.id = ALIAS_ID;
+  style.textContent = ['DM Sans', 'Libre Baskerville']
+    .flatMap((f) =>
+      [300, 400, 500, 600, 700].flatMap((w) => [face(f, 'normal', w, albertLatin), face(f, 'italic', w, albertLatinItalic)]),
+    )
+    .join('');
+  document.head.appendChild(style);
+};
+syncBrandFonts();
+subscribeSettings(syncBrandFonts);
+
 const mount = document.getElementById('site-nav');
 if (mount) {
   createRoot(mount).render(

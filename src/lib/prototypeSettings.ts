@@ -6,7 +6,9 @@
  * - corners, set apart for image containers, buttons (and fields) and cards (and panels):
  *   `curved` (rounded) or `sharp` (square);
  * - theme: `light` (the current look) or `dark`;
- * - texture: `on` (a little grain and weave on a few bands) or `off`.
+ * - texture: `on` (a little grain and weave on a few bands) or `off`;
+ * - brand: `standard` (today's look) or `refreshed` (the November 2026 brand refresh: Albert Sans
+ *   and the new palette, src/styles/brand.css).
  *
  * Whether the other properties are coming soon or all ready lives in prototypeMode.ts,
  * since it changes the pages themselves and so reloads the page.
@@ -14,6 +16,7 @@
 export type Corners = 'curved' | 'sharp';
 export type Theme = 'light' | 'dark';
 export type Texture = 'on' | 'off';
+export type Brand = 'standard' | 'refreshed';
 
 export type CornerPart = 'media' | 'buttons' | 'cards';
 
@@ -23,6 +26,7 @@ const KEYS = {
   cards: 'epiisod-corners-cards',
   theme: 'epiisod-theme',
   texture: 'epiisod-texture',
+  brand: 'epiisod-brand',
 } as const;
 
 function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
@@ -43,6 +47,7 @@ export const settings = {
   cards: read<Corners>(KEYS.cards, ['curved', 'sharp'], legacyCorners),
   theme: read<Theme>(KEYS.theme, ['light', 'dark'], 'light'),
   texture: read<Texture>(KEYS.texture, ['on', 'off'], 'on'),
+  brand: read<Brand>(KEYS.brand, ['standard', 'refreshed'], 'standard'),
 };
 
 // The frozen v2 site keeps its own look
@@ -56,6 +61,7 @@ const apply = () => {
   root.dataset.cornersCards = settings.cards;
   root.dataset.theme = settings.theme;
   root.dataset.texture = settings.texture;
+  root.dataset.brand = settings.brand;
   // The hand-built experience pages have light and dark looks of their own (epiisod-version.js): 2 is light, 1 is dark
   (window as unknown as { __epVer?: { set: (v: string) => void } }).__epVer?.set(settings.theme === 'dark' ? '1' : '2');
 };
@@ -81,10 +87,12 @@ function set<K extends keyof typeof settings>(key: K, value: (typeof settings)[K
 export const setCorners = (part: CornerPart, v: Corners) => set(part, v);
 export const setTheme = (v: Theme) => set('theme', v);
 export const setTexture = (v: Texture) => set('texture', v);
+export const setBrand = (v: Brand) => set('brand', v);
 export const resetSettings = () => {
   setCorners('media', 'curved');
   setCorners('buttons', 'curved');
   setCorners('cards', 'curved');
   setTheme('light');
   setTexture('on');
+  setBrand('standard');
 };

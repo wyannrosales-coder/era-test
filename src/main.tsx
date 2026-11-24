@@ -7,6 +7,7 @@ import './styles/global.css';
 import './styles/lux.css';
 import './styles/theme.css';
 import './styles/texture.css';
+import './styles/brand.css';
 import './lib/prototypeSettings';
 
 /**

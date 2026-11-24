@@ -1,0 +1,356 @@
+/*
+ * Brand (prototype settings, src/lib/prototypeSettings.ts): `standard` is today's look; `refreshed`
+ * is the November 2026 brand refresh ("EPIISOD Brand Refresh", 23 Nov 26):
+ *
+ * - type: Albert Sans throughout (Light headlines with one italic word, Regular body, Bold);
+ * - base colours: Sand White #F2F0EF (pages) and Beige Linen #E6D5B9 (bands, hairlines);
+ * - EPIISOD Green #014D42 for buttons, links and the dark areas (footer, menus, dark bands);
+ * - Oak Brown #824E2F and Mahogany #391D13 kept for the warm accents;
+ * - Lemon Yellow, Sage Green, Merino Blue and Hydrangea used sparingly: tags, badges, highlights.
+ *
+ * The site is drawn from the tokens in tokens.css, so most of the refresh is those tokens
+ * redrawn here; the rules after them fix the few places where a light token doubles as a
+ * button fill. Loaded after theme.css. The logo is unchanged until the new artwork arrives.
+ */
+
+/* Albert Sans, self-hosted (a variable font: one file covers every weight) */
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/albert-sans-latin-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/albert-sans-latin-ext-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/albert-sans-latin-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/albert-sans-latin-ext-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Tokens: both themes ---------- */
+html[data-brand='refreshed'] {
+  /* The brand guide's palette, by name, for the components that want one directly */
+  --brand-sand: #f2f0ef;
+  --brand-linen: #e6d5b9;
+  --brand-green: #014d42;
+  --brand-green-deep: #013a32;
+  --brand-oak: #824e2f;
+  --brand-mahogany: #391d13;
+  --brand-lemon: #efe095;
+  --brand-sage: #abc8a1;
+  --brand-merino: #9dc7d7;
+  --brand-hydrangea: #c1cbd0;
+
+  --font-display: 'Albert Sans', system-ui, sans-serif;
+  --font-body: 'Albert Sans', system-ui, sans-serif;
+}
+
+/* ---------- Tokens: light ---------- */
+html[data-brand='refreshed']:not([data-theme='dark']) {
+  /* Sand to linen: pages, bands, fills and hairlines (the old bronze ramp) */
+  --bronze-100: #f2f0ef;
+  --bronze-200: #ebe5dc;
+  --bronze-300: #ece2d1;
+  --bronze-400: #e6d5b9;
+  --bronze-500: #d6c19e;
+  /* The old gold: now EPIISOD Green, and its hover a deeper green */
+  --bronze-600: #014d42;
+  --bronze-700: #013a32;
+  --gold: #014d42;
+  --on-gold: #f2f0ef;
+  --line-in-white: #dccbad;
+  --menu-text: #e6d5b9;
+  --paper: #f2f0ef;
+  --surface-1: #f2f0ef;
+  --surface-2: #ebe5dc;
+  --surface-0: #e6d5b9;
+  --surface-3: #f2f0ef;
+  --surface-4: #ebe5dc;
+  --surface-white: #ffffff;
+  --accent-text: #014d42;
+  /* Dark areas (footer, menus, dark bands) are EPIISOD Green; text is a green so deep it reads as ink */
+  --royal-chocolate-700: #014d42;
+  --royal-chocolate-600: #013d35;
+  --royal-chocolate-500: #4e625d;
+  --royal-chocolate-400: #85958f;
+  --royal-chocolate-300: #e0d6c6;
+  --royal-chocolate-200: #ebe5dc;
+  --ink: #014d42;
+  --text-strong: #0d2b26;
+  --text-mid: #1b3a34;
+  --text-soft: #4e625d;
+  --ink-rgb: 1, 77, 66;
+  --ink-deep-rgb: 1, 46, 40;
+  --ink-soft-rgb: 1, 61, 53;
+  --scrim-ink: 4, 22, 19;
+  --error-500: #b4441c;
+}
+
+/* ---------- Tokens: dark ---------- */
+/* The dark theme keeps its blacks, warmed to a green-black, with Sage Green for the old gold */
+html[data-brand='refreshed'][data-theme='dark'] {
+  --paper: #0c1412;
+  --surface-0: #060b0a;
+  --surface-1: #0c1412;
+  --surface-2: #14201d;
+  --surface-white: #21302c;
+  --surface-3: #2b3b37;
+  --surface-4: #1a2724;
+  --line-edge: rgba(171, 200, 161, 0.18);
+  --hairline: rgba(171, 200, 161, 0.16);
+  --accent-text: #abc8a1;
+  --bronze-300: #d3e2cd;
+  --bronze-400: #bcd3b3;
+  --bronze-500: #abc8a1;
+  --line-in-white: #abc8a1;
+  --menu-text: #e6d5b9;
+  --bronze-600: #abc8a1;
+  --bronze-700: #c7dcbf;
+  --gold: #abc8a1;
+  --on-gold: #0c1412;
+  --royal-chocolate-700: #060b0a;
+  --royal-chocolate-600: #0f1917;
+  --ink: #060b0a;
+  --text-strong: #f2f0ef;
+  --text-mid: #e9e5df;
+  --text-soft: #b2bcb8;
+  --ink-rgb: 12, 20, 18;
+  --ink-deep-rgb: 6, 11, 10;
+  --ink-soft-rgb: 10, 17, 15;
+}
+
+/* ---------- Type ---------- */
+/* Headlines: Albert Sans Light, a little less tight than the serif was; the italic word stays */
+html[data-brand='refreshed'] :is(h1, h2, .type-h1, .type-h2, .type-h3, .display-title) {
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+
+html[data-brand='refreshed'] :is(h1, h2, .type-h1, .type-h2, .type-h3, .display-title) :is(em, i) {
+  font-weight: 300;
+}
+
+/* Chinese and Hindi headlines fall back to a sans, to match Albert Sans */
+html[data-brand='refreshed'][data-lang='zh'] :is(h1, h2, h3, h4, .type-h1, .type-h2, .type-h3, .type-h4, .display-title) {
+  font-family: 'Albert Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+html[data-brand='refreshed'][data-lang='hi'] :is(h1, h2, h3, h4, .type-h1, .type-h2, .type-h3, .type-h4, .display-title) {
+  font-family: 'Albert Sans', 'Kohinoor Devanagari', 'Noto Sans Devanagari', 'Mangal', 'Nirmala UI', sans-serif;
+}
+
+/* ---------- Buttons drawn in a light token: green with sand text ---------- */
+html[data-brand='refreshed']:not([data-theme='dark']) body :is(
+    .enquiry-pill__link,
+    .menu-panel__cta,
+    .nav.is-open .nav__cta,
+    .nav--dark .nav__cta,
+    .nav--cream .nav__cta,
+    .why-living__button,
+    .chat-button,
+    .chat__send,
+    .chat-chip.is-on,
+    .promo-banner__button--solid,
+    .property-hero__cta--experience
+  ) {
+  background: var(--brand-green);
+  border-color: var(--brand-green);
+  color: var(--brand-sand);
+}
+
+html[data-brand='refreshed']:not([data-theme='dark']) body :is(
+    .enquiry-pill__link,
+    .menu-panel__cta,
+    .nav.is-open .nav__cta,
+    .nav--dark .nav__cta,
+    .nav--cream .nav__cta,
+    .why-living__button,
+    .chat-button,
+    .chat__send,
+    .promo-banner__button--solid,
+    .property-hero__cta--experience
+  ):hover {
+  background: var(--brand-green-deep);
+  border-color: var(--brand-green-deep);
+  color: var(--brand-sand);
+}
+
+/* Over a photo or a green band, the CTA turns Sand White with green text */
+html[data-brand='refreshed'] body .nav--dark:not(.is-open) .nav__cta {
+  background: var(--brand-sand);
+  border-color: var(--brand-sand);
+  color: var(--brand-green);
+}
+
+/* Small counts and chips on a light fill keep dark text */
+html[data-brand='refreshed']:not([data-theme='dark']) body :where(
+    .place-chip__count,
+    .place-row__thumb,
+    .map-controls button:hover,
+    .fsheet-trigger--hero .fsheet-trigger__count,
+    .find-card__property
+  ) {
+  color: var(--text-strong);
+}
+
+/* ...but a count on a selected (green) chip is sand */
+html[data-brand='refreshed']:not([data-theme='dark']) body .place-chip.is-on .place-chip__count {
+  color: var(--brand-sand);
+}
+
+@media (max-width: 700px) {
+  html[data-brand='refreshed']:not([data-theme='dark']) body .place-fold--phone .place-chip__count {
+    color: var(--brand-sand);
+  }
+}
+
+/* ---------- Accents, sparingly: tags and badges ---------- */
+/* Room badges */
+html[data-brand='refreshed'] body :is(.room-card__tag--offer, .room-tag--offer) {
+  background: var(--brand-green);
+  color: var(--brand-sand);
+}
+
+html[data-brand='refreshed'] body :is(.room-card__tag--popular, .room-tag--popular) {
+  background: var(--brand-merino);
+  color: var(--brand-green-deep);
+}
+
+html[data-brand='refreshed'] body :is(.room-card__tag--promotion, .room-tag--promotion) {
+  background: var(--brand-lemon);
+  color: var(--brand-green-deep);
+}
+
+html[data-brand='refreshed'] body :is(.room-card__tag--soldOut, .room-tag--soldOut) {
+  background: var(--brand-hydrangea);
+  color: #2f3a3e;
+}
+
+html[data-brand='refreshed'] body :is(.room-card__tag--value, .room-tag--value) {
+  background: var(--brand-oak);
+  color: var(--brand-sand);
+}
+
+/* The map's cluster disc keeps a halo in its own colour */
+html[data-brand='refreshed']:not([data-theme='dark']) body .map-cluster {
+  box-shadow:
+    0 0 0 6px rgba(1, 77, 66, 0.25),
+    0 8px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Blog categories: the six tags in the brand's colours */
+html[data-brand='refreshed'] body .blog-tag--1 {
+  background: var(--brand-green);
+  color: var(--brand-sand);
+}
+
+html[data-brand='refreshed'] body .blog-tag--2 {
+  background: var(--brand-lemon);
+  color: var(--brand-green-deep);
+}
+
+html[data-brand='refreshed'] body .blog-tag--3 {
+  background: var(--brand-sage);
+  color: var(--brand-green-deep);
+}
+
+html[data-brand='refreshed'] body .blog-tag--4 {
+  background: var(--brand-mahogany);
+  color: var(--brand-linen);
+}
+
+html[data-brand='refreshed'] body .blog-tag--5 {
+  background: var(--brand-merino);
+  color: var(--brand-green-deep);
+}
+
+html[data-brand='refreshed'] body .blog-tag--6 {
+  background: var(--brand-linen);
+  color: var(--brand-green-deep);
+}
+
+/* Offer tags */
+html[data-brand='refreshed'] body .offer-card__tag--exclusive {
+  background: var(--brand-green);
+  color: var(--brand-sand);
+}
+
+html[data-brand='refreshed'] body .offer-card__tag--direct-debit {
+  background: var(--brand-sage);
+  color: var(--brand-green-deep);
+}
+
+/* ---------- Gold icons drawn as images: EPIISOD Green ---------- */
+/* Small SVGs are inlined in the build (their colour is in the src), named files in development.
+   The logo, the token mark and the map marker are left as they are until the new artwork arrives. */
+html[data-brand='refreshed']:not([data-theme='dark']) body img:is(
+    [src*='896d42' i],
+    [src*='d0a77f' i],
+    [src*='c8a977' i],
+    [src*='/loc-arrow-right'],
+    [src*='/menu-arrow-right'],
+    [src*='/icon-location-pin'],
+    [src*='/menu/caret-left'],
+    [src*='/room-size'],
+    [src*='/icons/dot'],
+    [src*='/icons/size'],
+    [src*='/icons/info'],
+    [src*='/icons/check-circle'],
+    [src*='/icons/dropdown'],
+    [src*='/icons/calendar'],
+    [src*='/dots-'],
+    [src*='/arrow-right-sand'],
+    [src*='/loc-active-dot'],
+    [src*='/make-it-yours-line']
+  ):not([src*='nav-logo'], [src*='token-mark'], [src*='epiisod-marker']) {
+  filter: brightness(0) saturate(100%) invert(22%) sepia(21%) saturate(2034%) hue-rotate(125deg) brightness(96%) contrast(99%);
+}
+
+/* In the dark they turn Sage Green */
+html[data-brand='refreshed'][data-theme='dark'] body img:is(
+    [src*='896d42' i],
+    [src*='d0a77f' i],
+    [src*='c8a977' i],
+    [src*='/loc-arrow-right'],
+    [src*='/menu-arrow-right'],
+    [src*='/icon-location-pin'],
+    [src*='/room-size'],
+    [src*='/icons/dot'],
+    [src*='/icons/size'],
+    [src*='/icons/info'],
+    [src*='/icons/check-circle'],
+    [src*='/icons/calendar'],
+    [src*='/dots-'],
+    [src*='/arrow-right-sand'],
+    [src*='/loc-active-dot'],
+    [src*='/make-it-yours-line']
+  ):not([src*='nav-logo'], [src*='token-mark'], [src*='epiisod-marker']) {
+  filter: brightness(0) saturate(100%) invert(82%) sepia(21%) saturate(335%) hue-rotate(60deg) brightness(92%) contrast(85%);
+}

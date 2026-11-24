@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom';
 import { PROPERTY_STATE, setPropertyState, type PropertyState } from '../lib/prototypeMode';
 import {
   resetSettings,
+  setBrand,
   setCorners,
   setTexture,
   setTheme,
   settings,
   subscribeSettings,
+  type Brand,
   type CornerPart,
   type Corners,
   type Texture,
@@ -61,6 +63,16 @@ const Icon = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
+/** The brand's swatches: today's sand and gold, or the refresh's sand, green and lemon. */
+const BrandPreview = ({ brand }: { brand: Brand }) => (
+  <span className={`settings__brand settings__brand--${brand}`} aria-hidden>
+    <i />
+    <i />
+    <i />
+    <b>Aa</b>
+  </span>
+);
+
 /** A mini page, in the light or dark look. */
 const ThemePreview = ({ mode }: { mode: Theme }) => (
   <span className={`settings__mini settings__mini--${mode}`} aria-hidden>
@@ -84,9 +96,9 @@ const CORNER_ROWS: { part: CornerPart; title: string; help: string }[] = [
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const snapshot = useSyncExternalStore(
     subscribeSettings,
-    () => `${settings.media}|${settings.buttons}|${settings.cards}|${settings.theme}|${settings.texture}`,
+    () => `${settings.media}|${settings.buttons}|${settings.cards}|${settings.theme}|${settings.texture}|${settings.brand}`,
   );
-  const [media, buttons, cards, theme, texture] = snapshot.split('|') as [Corners, Corners, Corners, Theme, Texture];
+  const [media, buttons, cards, theme, texture, brand] = snapshot.split('|') as [Corners, Corners, Corners, Theme, Texture, Brand];
   const corners: Record<CornerPart, Corners> = { media, buttons, cards };
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -212,6 +224,25 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="settings__group">
+          <div className="settings__group-head">
+            <Icon><path d="M10 2.5a7.5 7.5 0 1 0 0 15c1 0 1.5-.7 1.5-1.4 0-.9-.8-1.2-.8-2 0-.7.6-1.3 1.4-1.3h1.6a3.8 3.8 0 0 0 3.8-3.8C17.5 5.6 14.1 2.5 10 2.5Z" /><circle cx="6.5" cy="9" r="0.9" /><circle cx="9" cy="6" r="0.9" /><circle cx="13" cy="6.5" r="0.9" /></Icon>
+            <div>
+              <h3 className="settings__label">Brand</h3>
+              <p className="settings__help">Refreshed uses the November 2026 brand guide: Albert Sans and the new palette. The logo stays as it is for now.</p>
+            </div>
+          </div>
+          <Choice<Brand>
+            label="Brand"
+            value={brand}
+            onChange={setBrand}
+            options={[
+              { id: 'standard', label: 'Standard', hint: 'Current', preview: <BrandPreview brand="standard" /> },
+              { id: 'refreshed', label: 'Refreshed', hint: 'Brand refresh', preview: <BrandPreview brand="refreshed" /> },
+            ]}
+          />
         </section>
 
         <section className="settings__group">
