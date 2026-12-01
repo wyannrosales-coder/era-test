@@ -1,4 +1,8 @@
-/* Hamburger menu (Figma 652:9490), above the nav */
+/*
+ * The menu on phones and tablets: a full-screen page above the nav. The main list has large rows;
+ * Find a room and Book a tour stay pinned at the foot. Locations is a second full-screen page that
+ * slides in over the first, with a photo card for each open property.
+ */
 .hamburger {
   position: fixed;
   inset: 0;
@@ -12,33 +16,20 @@
   transition: visibility 0s;
 }
 
-/* The page behind, blurred and lightly darkened */
-.hamburger__backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(var(--ink-deep-rgb), 0.3);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  opacity: 0;
-  transition: opacity 400ms var(--ease-in-out);
-}
-
-.hamburger.is-open .hamburger__backdrop {
-  opacity: 1;
-}
-
-/* Both panels share one 396px column on the right */
 .hamburger__panels {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(396px, 100vw);
-  transform: translateX(100%);
-  transition: transform 450ms var(--ease-in-out);
+  inset: 0;
+  overflow: hidden;
+  background: var(--surface-1);
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 350ms var(--ease-in-out),
+    transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hamburger.is-open .hamburger__panels {
+  opacity: 1;
   transform: none;
 }
 
@@ -47,52 +38,54 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  padding: 0 72px 48px 48px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
   background: var(--surface-1);
 }
 
+/* The page is as wide as the screen, the content a comfortable column in the middle */
 .menu-panel--main {
-  gap: 48px;
-  box-shadow: -2px 0 4px rgba(0, 0, 0, 0.12);
+  left: 0;
+  right: 0;
 }
 
 /*
- * Locations slides in over the main list, 30px short of its left edge. Coming in it
- * arrives briskly and glides gently into place (ease-out); on Back it eases away
- * gently, then gathers speed off-screen (the mirrored ease-in).
+ * Locations slides in over the main list from the right. Coming in it arrives briskly and
+ * glides into place; on Back it eases away, then gathers speed off-screen.
  */
 .menu-panel--locations {
-  left: 30px;
-  gap: 16px;
-  box-shadow: -8px 0 8px rgba(0, 0, 0, 0.16);
-  transform: translateX(calc(100% + 16px));
+  max-width: none;
+  margin: 0;
+  align-items: center;
+  transform: translateX(100%);
   visibility: hidden;
   will-change: transform;
-  /* Leaving */
   transition:
-    transform 550ms cubic-bezier(0.64, 0, 0.78, 0),
-    visibility 0s linear 550ms;
+    transform 500ms cubic-bezier(0.64, 0, 0.78, 0),
+    visibility 0s linear 500ms;
+}
+
+.menu-panel--locations > * {
+  width: 100%;
+  max-width: 640px;
 }
 
 .hamburger__panels.is-locations .menu-panel--locations {
-  transform: translateX(0);
+  transform: none;
   visibility: visible;
-  /* Arriving */
   transition:
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0s;
 }
 
 .menu-panel__header {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  width: 100%;
-  padding: 16px 0;
+  padding: 14px 24px;
 }
 
 .menu-panel__logo {
@@ -101,9 +94,9 @@
 
 .menu-panel__close {
   display: flex;
-  padding: 8px;
+  padding: 10px;
   border: 0;
-  border-radius: 24px;
+  border-radius: 50%;
   background: var(--bronze-300);
   cursor: pointer;
   transition: background-color 200ms ease;
@@ -113,74 +106,88 @@
   background: var(--line-in-white);
 }
 
-/* Main list */
-.menu-panel nav {
-  width: 100%;
+/* The part that scrolls, between the header and the foot */
+.menu-panel__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
+/* ---------- Main list ---------- */
 .menu-panel__items {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: 100%;
   margin: 0;
-  padding: 0 10px 0 0;
+  padding: 0;
   list-style: none;
+}
+
+/* Rows arrive one after another when the menu opens */
+.menu-panel__items > li,
+.menu-panel__extras {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 400ms var(--ease-in-out),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hamburger.is-open .menu-panel__items > li,
+.hamburger.is-open .menu-panel__extras {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(120ms + var(--i, 0) * 55ms);
+}
+
+.menu-panel__items > li + li {
+  border-top: 1px solid var(--line-edge);
 }
 
 .menu-panel__item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
   width: 100%;
-  height: 34px;
-  padding: 0;
+  min-height: 76px;
+  padding: 14px 0;
   border: 0;
   background: none;
-  font-size: 18px;
-  line-height: 20px;
-  letter-spacing: 1.8px;
+  font: inherit;
   text-align: left;
-  text-transform: uppercase;
-  color: var(--text-mid);
+  color: var(--text-strong);
   cursor: pointer;
 }
 
-/* Locations: the word links to its page; the arrow on the right opens its panel */
-.menu-panel__split {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.menu-panel__split .menu-panel__item {
+.menu-panel__text {
   flex: 1;
-}
-
-.menu-panel__split-caret {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-right: -9px; /* the arrow stays in line with the other carets */
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.menu-panel__item span {
-  flex: 1;
+.menu-panel__label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
-.menu-panel__item:hover span,
-.menu-panel__sub-link:hover,
-.menu-panel__property:hover {
+.menu-panel__hint {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-soft);
+}
+
+.menu-panel__item:hover .menu-panel__label,
+.menu-panel__item:active .menu-panel__label {
   color: var(--accent-text);
 }
 
 .menu-panel__caret {
+  flex: none;
   transition: transform 250ms var(--ease-in-out);
 }
 
@@ -188,7 +195,7 @@
   transform: rotate(180deg);
 }
 
-/* Expandable groups (Contact, Blog): open by animating the grid row */
+/* A group (Life, Contact, Blog) opens in place: the grid row grows */
 .menu-panel__sub {
   display: grid;
   grid-template-rows: 0fr;
@@ -202,7 +209,7 @@
 .menu-panel__sub-clip {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 4px;
   min-height: 0;
   overflow: hidden;
   margin: 0;
@@ -210,176 +217,218 @@
   list-style: none;
 }
 
-/* 16px from the heading, 16px + 16px before the next item */
 .menu-panel__group.is-expanded .menu-panel__sub-clip {
-  padding: 16px 0 16px;
+  padding-bottom: 14px;
 }
 
 .menu-panel__sub-link {
   display: flex;
   align-items: center;
-  height: 22px;
-  padding-left: 24px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
   font-size: 16px;
-  line-height: 1.2;
-  color: var(--text-mid);
+  line-height: 1.3;
+  color: var(--text-strong);
+  transition: background-color 200ms var(--ease-in-out);
+}
+
+.menu-panel__sub-link:hover,
+.menu-panel__sub-link:active {
+  background: var(--bronze-300);
+}
+
+/* Language and the prototype settings, quietly below the list */
+.menu-panel__extras {
+  margin-top: 28px;
+}
+
+.menu-panel__extras .settings-row {
+  margin-top: 16px;
+}
+
+/* ---------- The foot: always in reach of a thumb ---------- */
+.menu-panel__actions {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line-edge);
+  background: var(--surface-1);
+  box-shadow: 0 -12px 24px -16px rgba(var(--ink-deep-rgb), 0.18);
 }
 
 .menu-panel__cta {
-  border-radius: var(--r-btn);
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding: 0 24px;
+  justify-content: center;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: var(--r-btn);
   background: var(--line-in-white);
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 20px;
   text-transform: uppercase;
+  text-align: center;
   color: var(--on-gold);
-  transition: background-color 300ms var(--ease-in-out);
+  transition:
+    background-color 300ms var(--ease-in-out),
+    border-color 300ms var(--ease-in-out);
 }
 
 .menu-panel__cta:hover {
   background: var(--bronze-600);
 }
 
-/* Locations panel (Figma 652:9182) */
-.menu-panel__locations {
-  display: flex;
-  flex-direction: column;
-  /* 32px visible from the Back label to the title (20px + the button's 12px padding) */
-  gap: 20px;
-  width: 100%;
+/* Find a room: the quieter of the two */
+.menu-panel__cta--ghost {
+  border: 1px solid var(--text-strong);
+  background: transparent;
+  color: var(--text-strong);
 }
 
+.menu-panel__cta--ghost:hover {
+  background: var(--text-strong);
+  color: var(--surface-1);
+}
+
+/* ---------- Locations ---------- */
 .menu-panel__back {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
   gap: 8px;
-  padding: 12px 8px 12px 0;
+  margin-left: -4px;
+  min-height: 44px;
+  padding: 10px 12px 10px 4px;
   border: 0;
   background: none;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 20px;
-  letter-spacing: 1.6px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-text);
   cursor: pointer;
 }
 
-.menu-panel__list {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
 .menu-panel__heading {
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 20px;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
-  color: var(--text-mid);
+  margin: 8px 0 24px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--text-strong);
 }
 
 .menu-panel__countries {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-}
-
-.menu-panel__country {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  gap: 32px;
 }
 
 .menu-panel__country-name {
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--royal-chocolate-300);
-  font-family: var(--font-display);
+  margin: 0 0 14px;
   font-weight: 500;
-  font-size: 18px;
-  line-height: 20px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--accent-text);
 }
 
-.menu-panel__city {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.menu-panel__city-name {
-  font-weight: 500;
-  font-size: 16px;
-  line-height: 20px;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--text-mid);
-}
-
-.menu-panel__properties {
+.menu-panel__cards {
   display: flex;
   flex-direction: column;
   gap: 16px;
   margin: 0;
-  padding: 0 0 0 24px;
+  padding: 0;
   list-style: none;
 }
 
-.menu-panel__property {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 22px;
-  font-size: 16px;
-  line-height: 1.2;
-  color: var(--text-mid);
+.menu-panel__card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-edge);
+  border-radius: var(--r-card);
+  background: var(--surface-white);
 }
 
-.menu-panel__soon {
-  padding: 4px 8px;
-  background: var(--bronze-600);
+.menu-panel__card-link {
+  display: block;
+  color: var(--text-strong);
+}
+
+.menu-panel__card-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+
+.menu-panel__card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+}
+
+.menu-panel__card-city {
   font-size: 12px;
-  line-height: normal;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--white);
+  color: var(--text-soft);
 }
 
-.menu-panel :focus-visible {
-  outline: 1px solid var(--bronze-700);
-  outline-offset: 2px;
+.menu-panel__card-name {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-@media (max-width: 480px) {
-  .menu-panel {
-    padding: 0 24px 40px;
-  }
-
-  .menu-panel--locations {
-    left: 0;
-  }
-}
-
-/* A property's experience page, beside its name */
-.menu-panel__experience {
+.menu-panel__card-cta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: 12px;
-  padding: 2px 8px;
-  border: 1px solid currentColor;
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
+/* A property's experience page, over the corner of its photo */
+.menu-panel__experience {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: var(--r-pill);
+  background: rgba(var(--ink-deep-rgb), 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   font-size: 11px;
   line-height: 16px;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--bronze-500);
-  vertical-align: middle;
+  color: #fff;
+}
+
+.menu-panel__experience::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
 .menu-panel__experience::before {
@@ -388,4 +437,32 @@
   height: 0;
   border-block: 3px solid transparent;
   border-left: 5px solid currentColor;
+}
+
+.menu-panel :focus-visible {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 2px;
+}
+
+/* Tablets: the cards sit two across */
+@media (min-width: 560px) {
+  .menu-panel__cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hamburger__panels,
+  .menu-panel--locations,
+  .menu-panel__items > li,
+  .menu-panel__extras {
+    transition: none;
+  }
+}
+
+/* The chat pill steps aside while the menu is open */
+html.menu-open .enquiry-pill {
+  opacity: 0;
+  pointer-events: none;
 }
