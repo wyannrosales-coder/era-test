@@ -1,8 +1,7 @@
 import { MegaMenuPanel } from './MegaMenu';
 import type { NavVariant } from '../lib/navVariant';
 import arrowRight from '../assets/menu-arrow-right.svg';
-import { PROPERTIES } from './locationData';
-import { experienceHref } from '../lib/links';
+import ExperienceGate from './ExperienceGate';
 import './LifeMenu.css';
 
 type LifeMenuProps = {
@@ -41,29 +40,6 @@ const LINKS = [
 ];
 
 /**
- * The property experiences as a list under "Experience": every property, each entering its
- * experience page, or marked "Coming soon" while it has none.
- */
-function ExperienceList({ onNavigate }: { onNavigate: () => void }) {
-  return (
-    <ul className="life-menu__properties" aria-label="Enter an experience">
-      {PROPERTIES.filter((property) => experienceHref(property.id)).map((property) => {
-        const href = experienceHref(property.id);
-        const label = property.name.replace(/^EPIISOD\s+/, '');
-        return (
-          <li key={property.id}>
-            <a href={href} className="life-menu__property" onClick={onNavigate}>
-              {label}
-              <img loading="lazy" decoding="async" src={arrowRight} width={12} height={12} alt="" />
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/**
  * Life @ EPIISOD mega menu (Figma 539:20915): page links with a short description,
  * highlighting on hover (Figma 539:21311). Navigation option B (Figma 1080:8880) stacks
  * them beside a Blog column, which in option A lives in the hamburger menu, then Promotions.
@@ -78,15 +54,8 @@ export default function LifeMenu({ id, open, onNavigate, variant = 'a' }: LifeMe
               <span className="life-menu__title">Why EPIISOD</span>
               <span className="life-menu__description">Where Your Story Finds Its Place</span>
             </a>
-            <div className="nav-menu-b__experience">
-              <a href="/experience" className="nav-menu-b__link" onClick={onNavigate}>
-                <span className="life-menu__title">Experience</span>
-                <span className="life-menu__description nav-menu-b__small">
-                  The EPIISOD Experience that goes beyond accommodation
-                </span>
-              </a>
-              <ExperienceList onNavigate={onNavigate} />
-            </div>
+            {/* The experience pages are brochure showpieces: a quiet word, then a card to confirm */}
+            <ExperienceGate onNavigate={onNavigate} />
           </div>
           <div className="nav-menu-b__blog">
             <p className="nav-menu-b__label life-menu__title">Blog</p>

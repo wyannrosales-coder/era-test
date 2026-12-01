@@ -8,6 +8,7 @@ import caretRight from '../assets/menu/caret-right.svg';
 import caretLeft from '../assets/menu/caret-left.svg';
 import SettingsButton from './SettingsModal';
 import { LanguageRow } from './LanguageSelect';
+import ExperienceGate from './ExperienceGate';
 import './HamburgerMenu.css';
 
 type Link = { label: string; href: string };
@@ -17,7 +18,6 @@ const GROUPS: Record<'life' | 'contact' | 'blog', Link[]> = {
   /** The desktop bar's Life @ EPIISOD menu (Figma 539:20915) */
   life: [
     { label: 'Why EPIISOD', href: '/why-epiisod' },
-    { label: 'Experience', href: '/experience' },
     { label: 'Promotions', href: '/promotions' },
   ],
   contact: [
@@ -142,9 +142,6 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
     </div>
   );
 
-  // Properties that have an experience page
-  const experiences = PROPERTIES.filter((p) => !p.comingSoon && p.experienceHref);
-
   /** A page of links: a big title and one large row per link. */
   const linkPage = (key: Exclude<PageKey, 'locations'>, title: string) =>
     panel(
@@ -161,22 +158,11 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                   {l.label}
                   <img src={caretRight} width={16} height={16} alt="" />
                 </a>
-                {/* Each property's own experience page, as tags under Experience */}
-                {key === 'life' && l.label === 'Experience' && experiences.length > 0 && (
-                  <ul className="menu-panel__tags" aria-label="Enter a property's experience">
-                    {experiences.map((p) => (
-                      <li key={p.id}>
-                        <a href={p.experienceHref} className="menu-panel__tag" onClick={onClose}>
-                          {p.name.replace(/^EPIISOD\s+/, '')}
-                          <img src={caretRight} width={12} height={12} alt="" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </li>
             ))}
           </ul>
+          {/* The experience pages are brochure showpieces: a quiet word at the foot, then a card to confirm */}
+          {key === 'life' && <ExperienceGate placement="phone" onNavigate={onClose} />}
         </div>
       </>,
     );
@@ -257,17 +243,12 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                         {here.map((p) => (
                           <li key={p.id} className="menu-panel__place">
                             <img className="menu-panel__place-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
-                            {/* The whole row is this link (see the CSS); the experience tag below stays its own link */}
+                            {/* The whole row is this link (see the CSS) */}
                             <a href={p.href} className="menu-panel__place-link" onClick={onClose}>
                               <span className="menu-panel__place-city">{p.city}</span>
                               <span className="menu-panel__place-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
                             </a>
                             <img className="menu-panel__place-arrow" src={caretRight} width={16} height={16} alt="" />
-                            {p.experienceHref && (
-                              <a href={p.experienceHref} className="menu-panel__tag menu-panel__tag--place" onClick={onClose}>
-                                Experience
-                              </a>
-                            )}
                           </li>
                         ))}
                       </ul>
