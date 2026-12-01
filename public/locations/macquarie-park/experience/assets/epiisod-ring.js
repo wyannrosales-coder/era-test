@@ -212,8 +212,9 @@
 
   // ---- render -----------------------------------------------------------------------------------------------------------
   var vw = 0, vh = 0;
-  // phones and tablets: the hand-off follows the finger through a smoothing glide with a speed limit (the whole thing
-  // takes at least 0.7 s however hard the flick), so it tracks the scroll without jumping
+  // the hand-off follows the scroll through a smoothing glide with a speed limit (the whole thing takes at least 0.7 s
+  // however hard the flick or wheel), so it tracks the scroll without jumping; and it waits for the circle to have opened
+  // fully, so on a fast scroll the two moves play one after the other instead of on top of each other
   var TOUCH = sec.classList.contains('ep-rv--touch'), tA = { v: 0, last: 0 };
   var lastSW = 0;
   function size() {
@@ -230,10 +231,14 @@
     var pr = (-rect.top) / vh - RV.hold;
     var on = pr > -0.02 && rect.bottom > 0;
     var t;
-    if (TOUCH) {
-      var dtt = Math.min(0.05, Math.max(0.001, (now - (tA.last || now)) / 1000 || 0.016)); tA.last = now;
-      var stp = (clamp(pr / TRANS) - tA.v) * (1 - Math.exp(-dtt / 0.1)), capT = dtt / 0.7;
+    {
+      // real time since the last frame (the first frame after a pause counts as one)
+      var dtt = tA.last ? Math.min(0.05, Math.max(0, (now - tA.last) / 1000)) : 0.016; tA.last = now;
+      var open = RV.open ? RV.open() : 1;
+      var goal = open < 0.98 ? Math.min(tA.v, clamp(pr / TRANS)) : clamp(pr / TRANS);     // not before the circle is full
+      var stp = (goal - tA.v) * (1 - Math.exp(-dtt / 0.1)), capT = dtt / 0.7;
       tA.v += Math.max(-capT, Math.min(capT, stp));
+      if (Math.abs(goal - tA.v) < 0.0005) tA.v = goal;
       on = (pr > -0.02 || tA.v > 0.001) && rect.bottom > 0;
       sec.classList.toggle('rv-covered', tA.v > 0.985);
       sec.classList.toggle('rv-ringing', tA.v > 0.01);           // the ring's own copy of the words takes over from the originals
@@ -249,16 +254,16 @@
     if (!on) return;
     // phones: the Live well video shrinks into the front panel of the ring as one move, still playing inside it, and only
     // dissolves into the panel's own picture over the last part as it lands (mirrored on the way back up)
-    t = TOUCH ? sm(tA.v) : sm(clamp(pr / TRANS)); var asp = vw / vh;
+    t = sm(tA.v); var asp = vw / vh;
     stage.classList.toggle('is-rest', t > 0.97);
     // phones: the ring layer stays up for the whole timed hand-off in both directions (the front panel widens back to the
     // full-screen video and dissolves into it), and only lets go once that has finished
-    stage.style.opacity = (TOUCH ? sm(clamp(tA.v / 0.03)) : sm(clamp(pr / 0.06))).toFixed(3);
+    stage.style.opacity = sm(clamp(tA.v / 0.03)).toFixed(3);
     bgEl.style.opacity = sm(clamp((t - 0.1) / 0.5)).toFixed(3);           // the backdrop whitens as the video pulls back
     // the full-screen video's dark overlay stays on it as it starts to shrink and fades away slowly through the hand-off
     // (and back in, slowly, on the way up), so the picture never jumps brighter or darker
     if (scrimEl) scrimEl.style.opacity = (1 - sm(clamp(t / 0.55))).toFixed(3);
-    if (words) words.style.opacity = (TOUCH ? 1 - sm(clamp(tA.v / 0.25)) : 1 - sm(clamp(t / 0.3))).toFixed(3);
+    if (words) words.style.opacity = (1 - sm(clamp(tA.v / 0.25))).toFixed(3);
     side.style.setProperty('--in', sm(clamp((t - 0.72) / 0.28)).toFixed(3));
     var A = camClose(asp), B = camRest(asp);
     var cam = { e: lerp3(A.e, B.e, t), c: lerp3(A.c, B.c, t), fov: lerp(A.fov, B.fov, t), sx: lerp(A.sx || 0, B.sx || 0, t) };

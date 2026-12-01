@@ -28,6 +28,8 @@
   var vw = 0, vh = 0, len = 0, raf = 0, playing = false, theme = '';
   var anim = { v: 0, last: 0, on: false }, animRaf = 0, lastW = 0, primed = false;
   if (TOUCH) sec.classList.add('ep-rv--touch');
+  // how far the circle has opened (0..1, after its glide): the ring waits for it to finish before taking the video away
+  window.__epRv.open = function () { return anim.v; };
   // one step a frame: update() → follow() books the next step while the glide is still moving (booking it here as
   // well queued two steps per step, which doubled every frame into tens of thousands and froze the page)
   function animStep() {
@@ -101,8 +103,13 @@
     // the video is seen through a perfect circle that sits in the middle of the screen: it grows evenly as the section
     // arrives until it covers the corners, holds full screen, then shrinks back into a circle as it is pushed up and out
     var p1 = clamp((1 - rect.top / vh) * K);     // fully open after 1/K of a screen of scrolling
-    // desktop and touch alike: the circle glides to the scroll position with a speed limit, so a flick can't skip it
-    follow(p1);
+    // desktop and touch alike: the circle glides to the scroll position with a speed limit, so a flick can't skip it.
+    // On the way back up it stays full until the ring has handed the video back, so the two never move at once
+    var ringT = window.__epRing && window.__epRing.t ? window.__epRing.t() : 0;
+    var held = ringT > 0.01 && p1 < anim.v;
+    follow(held ? anim.v : p1);
+    // while held, look again next frame (one booking only), so it closes as soon as the ring lets go
+    if (held && !animRaf) animRaf = requestAnimationFrame(animStep);
     p1 = anim.v;
     if (TOUCH) {
       // nothing to draw (closed, or the ring has covered it, or the section has gone): let the browser skip it entirely
