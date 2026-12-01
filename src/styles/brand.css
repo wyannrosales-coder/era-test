@@ -149,7 +149,6 @@ html[data-brand='refreshed'][data-theme='dark'] body :is(
     .property-hero__cta--experience,
     .room-search__submit,
     .stay-connected__submit.is-ready,
-    .location-card__link--experience:hover,
     .blog-tag--1,
     .room-button:hover
   ) {

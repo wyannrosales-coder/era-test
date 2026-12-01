@@ -293,8 +293,7 @@ html[data-theme='dark'] :is(
     .room-link img,
     .room-button img,
     .menu-panel__item img,
-    .menu-panel__split-caret img,
-    .locations__region-header img
+    .menu-panel__split-caret img
   ) {
   filter: brightness(0) invert(0.88) sepia(0.2);
 }

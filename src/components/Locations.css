@@ -54,60 +54,6 @@
   color: var(--grey-700);
 }
 
-.locations__regions {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.locations__region {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  padding: 16px 0;
-  border: 0;
-  border-bottom: 1px solid var(--bronze-500);
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-
-.locations__region-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.locations__region-name {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 18px;
-  line-height: 1.5;
-  text-transform: uppercase;
-  color: var(--text-mid);
-}
-
-.locations__region-header img {
-  transition: transform 300ms var(--ease-in-out);
-}
-
-.locations__region:hover .locations__region-header img,
-.locations__region.is-active .locations__region-header img {
-  transform: translateX(4px);
-}
-
-.locations__region-summary {
-  font-weight: 300;
-  font-size: 14px;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-
 /* Right column */
 .locations__showcase {
   position: relative;
@@ -122,83 +68,48 @@
 .locations__showcase-header {
   display: flex;
   align-items: center;
-  gap: 36px;
 }
 
-.locations__region-title {
-  flex: 1;
-}
-
+/* City chips: one tap filters the row */
 .locations__filters {
-  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  height: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .locations__filter {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line-edge);
+  border-radius: var(--r-pill);
+  background: transparent;
+  font: inherit;
   font-weight: 500;
-  font-size: 18px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-mid);
-  opacity: 0.7;
+  color: var(--text-strong);
   cursor: pointer;
-  transition: opacity 200ms ease;
+  transition:
+    background-color 250ms var(--ease-in-out),
+    border-color 250ms var(--ease-in-out),
+    color 250ms var(--ease-in-out);
 }
 
 .locations__filter:hover {
-  opacity: 1;
-}
-
-.locations__filter {
-  transition:
-    opacity 300ms var(--ease-in-out),
-    color 300ms var(--ease-in-out);
+  border-color: var(--text-strong);
 }
 
 .locations__filter.is-active {
-  font-weight: 700;
-  opacity: 1;
+  border-color: var(--text-strong);
+  background: var(--text-strong);
+  color: var(--surface-1);
 }
 
-/* One dot, sliding to the chosen city */
-.locations__filter-dot {
-  position: absolute;
-  top: 28px;
-  left: 0;
-  pointer-events: none;
-  transition: transform 450ms var(--ease-lux);
-}
-
-/* The region's name gives way to the next as the cards change */
-.locations__region-title {
-  animation: locations-title 500ms var(--ease-lux) both;
-}
-
-@keyframes locations-title {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .locations__region-title {
-    animation: none;
-  }
-
-  .locations__filter-dot {
-    transition: none;
-  }
+.locations__filter:focus-visible {
+  outline: 2px solid var(--text-strong);
+  outline-offset: 2px;
 }
 
 /*
@@ -342,10 +253,6 @@
   width: 100%;
 }
 
-.locations__summary {
-  display: none;
-}
-
 @media (max-width: 1300px) {
   .locations__overview {
     gap: var(--column-gap);
@@ -394,24 +301,13 @@
   }
 
   .locations__showcase-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .locations__filters {
-    gap: 16px;
-  }
-
-  .locations__filter {
-    font-size: 15px;
+    width: 100%;
   }
 }
 
 /*
- * Phones (Figma 704:7663): the regions become two tabs (the active one underlined) with
- * its summary on its own line, the region title gives way to full-width city filters,
- * and the cards shrink to 253px with a 180px photo so the next one peeks in.
+ * Phones: the city chips sit in one row that scrolls sideways, and the cards shrink to
+ * 262px with a 200px photo so the next one peeks in.
  */
 @media (max-width: 700px) {
   .locations {
@@ -420,76 +316,36 @@
 
   .locations__overview,
   .locations__intro {
-    gap: 32px;
+    gap: 28px;
   }
 
   .locations__intro-copy {
-    gap: 24px;
-  }
-
-  .locations__regions {
-    flex-direction: row;
-    gap: 16px;
-  }
-
-  .locations__regions li {
-    flex: 1 0 0;
-    min-width: 0;
-  }
-
-  .locations__region {
-    padding: 8px 0;
-    border-bottom-color: transparent;
-    text-align: center;
-    transition: border-color 300ms var(--ease-in-out);
-  }
-
-  .locations__region.is-active {
-    border-bottom-color: var(--bronze-500);
-  }
-
-  .locations__region-header {
-    justify-content: center;
-  }
-
-  .locations__region-header img,
-  .locations__region .locations__region-summary,
-  .locations__region-title {
-    display: none;
-  }
-
-  .locations__summary {
-    display: block;
-    font-weight: 300;
-    font-size: 14px;
-    line-height: 1;
-    text-align: center;
-    text-transform: uppercase;
-    color: var(--accent-text);
+    gap: 20px;
   }
 
   .locations__showcase {
-    gap: 40px;
+    gap: 28px;
   }
 
+  /* One row of chips that runs off the page edge, so there is always more to swipe to */
   .locations__showcase-header {
-    gap: 0;
+    margin-right: calc(-1 * var(--page-gutter));
   }
 
   .locations__filters {
-    justify-content: space-between;
-    width: 100%;
-    gap: 8px;
+    flex-wrap: nowrap;
+    padding-right: var(--page-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  /* Fewer than four cities (London): grouped in the middle rather than pushed apart */
-  .locations__filters:not(:has(> button:nth-child(4))) {
-    justify-content: center;
-    gap: 32px;
+  .locations__filters::-webkit-scrollbar {
+    display: none;
   }
 
   .locations__filter {
-    font-size: 16px;
+    flex: none;
+    padding: 0 18px;
   }
 
   .locations__viewport {
@@ -501,15 +357,11 @@
   }
 
   .locations__track .location-card {
-    width: 253px;
+    width: 262px;
   }
 
   .locations__track .location-card__image {
-    height: 180px;
-  }
-
-  .locations__track .location-card__link {
-    text-transform: uppercase;
+    height: 200px;
   }
 }
 

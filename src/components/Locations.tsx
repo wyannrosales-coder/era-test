@@ -3,8 +3,6 @@ import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import LocationCard from './LocationCard';
 import { PROPERTIES, REGIONS } from './locationData';
 import { gsap } from '../lib/smoothScroll';
-import caretRight from '../assets/loc-caret-right.svg';
-import activeDot from '../assets/loc-active-dot.svg';
 import './Locations.css';
 
 const ALL = 'All';
@@ -19,7 +17,6 @@ const GLIDE = { duration: 0.6, ease: 'power2.inOut' };
  * bar travels to the end of its track.
  */
 export default function Locations() {
-  const [regionId, setRegionId] = useState(REGIONS[0].id);
   const [city, setCity] = useState(ALL);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -42,11 +39,14 @@ export default function Locations() {
   const [scrollable, setScrollable] = useState(false);
   const [dragging, setDragging] = useState(false);
 
-  const region = REGIONS.find((r) => r.id === regionId) ?? REGIONS[0];
+  // Every property in one row: the open ones first, then those still to come
   const properties = useMemo(
     () =>
-      PROPERTIES.filter((p) => region.cities.includes(p.city) && (city === ALL || p.city === city)),
-    [region, city],
+      PROPERTIES.filter((p) => city === ALL || p.city === city)
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => Number(!!a.p.comingSoon) - Number(!!b.p.comingSoon) || a.i - b.i)
+        .map(({ p }) => p),
+    [city],
   );
 
   // The cards on screen lag the filter: the old ones leave, then the new ones arrive
@@ -123,25 +123,6 @@ export default function Locations() {
     requestAnimationFrame(arrive);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
-
-  // The city filters' dot slides to the chosen one
-  const filtersRef = useRef<HTMLDivElement>(null);
-  const [dot, setDot] = useState<{ x: number } | null>(null);
-  useLayoutEffect(() => {
-    const place = () => {
-      const active = filtersRef.current?.querySelector<HTMLElement>('.locations__filter.is-active');
-      if (active) setDot({ x: active.offsetLeft + active.offsetWidth / 2 - 4 });
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    if (filtersRef.current) ro.observe(filtersRef.current);
-    return () => ro.disconnect();
-  }, [city, regionId]);
-
-  const selectRegion = (id: string) => {
-    setRegionId(id);
-    setCity(ALL);
-  };
 
   const cardStep = () => {
     const track = trackRef.current;
@@ -332,7 +313,7 @@ export default function Locations() {
     e.currentTarget.scrollBy({ left: dir * cardStep(), behavior: 'smooth' });
   };
 
-  const filters = [ALL, ...region.cities];
+  const filters = [ALL, ...REGIONS.flatMap((r) => r.cities)];
 
   return (
     <section ref={sectionRef} className="locations" id="locations">
@@ -351,27 +332,6 @@ export default function Locations() {
             </p>
           </div>
 
-          <ul className="locations__regions">
-            {REGIONS.map((r) => (
-              <li key={r.id}>
-                <button
-                  type="button"
-                  className={`locations__region${r.id === regionId ? ' is-active' : ''}`}
-                  aria-pressed={r.id === regionId}
-                  onClick={() => selectRegion(r.id)}
-                >
-                  <span className="locations__region-header">
-                    <span className="locations__region-name">{r.name}</span>
-                    <img loading="lazy" decoding="async" src={caretRight} width={16} height={16} alt="" />
-                  </span>
-                  <span className="locations__region-summary">{r.summary}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {/* Phones show the regions as tabs, so the active one's summary sits below them */}
-          <p className="locations__summary">{region.summary}</p>
-
           <div className="locations__arrows" role="group" aria-label="Browse properties">
             <button type="button" className="locations__arrow" aria-label="Previous property" disabled={!scrollable} onClick={() => stepCards(-1)}>
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
@@ -388,8 +348,7 @@ export default function Locations() {
 
         <div className="locations__showcase">
           <div className="locations__showcase-header">
-            <h3 key={region.id} className="type-h3 locations__region-title">{region.name}</h3>
-            <div ref={filtersRef} className="locations__filters" role="group" aria-label="Filter by city">
+            <div className="locations__filters" role="group" aria-label="Filter by city">
               {filters.map((f) => (
                 <button
                   key={f}
@@ -398,10 +357,9 @@ export default function Locations() {
                   aria-pressed={f === city}
                   onClick={() => setCity(f)}
                 >
-                  <span>{f}</span>
+                  {f}
                 </button>
               ))}
-              {dot && <img loading="lazy" decoding="async" className="locations__filter-dot" src={activeDot} width={8} height={8} alt="" style={{ transform: `translateX(${dot.x}px)` }} />}
             </div>
           </div>
 
@@ -410,7 +368,7 @@ export default function Locations() {
             className={`locations__viewport${dragging ? ' is-dragging' : ''}`}
             role="region"
             aria-roledescription="carousel"
-            aria-label={`${region.name} properties`}
+            aria-label="Properties"
             tabIndex={0}
             data-lenis-prevent-horizontal
             onPointerDown={onPointerDown}
@@ -427,7 +385,7 @@ export default function Locations() {
             </div>
             {shown.length === 0 && (
               <p className="locations__empty">
-                New {city === ALL ? region.name : city} homes are on the way. Stay tuned.
+                New {city === ALL ? '' : `${city} `}homes are on the way. Stay tuned.
               </p>
             )}
           </div>
@@ -437,7 +395,7 @@ export default function Locations() {
             className={`locations__scrubber${scrollable ? '' : ' is-disabled'}`}
             role="slider"
             tabIndex={scrollable ? 0 : -1}
-            aria-label={`${region.name} properties position`}
+            aria-label="Properties position"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={0}
