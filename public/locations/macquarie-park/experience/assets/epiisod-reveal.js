@@ -13,7 +13,7 @@
   // (which can travel a screen in a few frames) still plays across at least 0.8 s instead of popping; and the
   // video window is fixed to the screen by the browser instead of being held in place by script, so it can't lag.
   var TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches && !reduce;
-  var K = TOUCH ? 1.7 : 3.4;                 // the circle is full once 1/K of a screen has been scrolled into the section
+  var K = 1.0;                               // the circle is full once 1/K of a screen has been scrolled into the section (a full screen: easy to catch)
   if (RING) {
     // with the ring, the full-screen video holds only for READ (a quarter of a screen, long enough to read the words)
     // and then the shrink onto the ring starts straight away, even before the section has locked to the top of the
@@ -26,7 +26,7 @@
   var LEN_VH = RING ? HOLD + RING : HOLD + EXIT;
   window.__epRv = { sec: sec, hold: HOLD, ring: RING };
   var vw = 0, vh = 0, len = 0, raf = 0, playing = false, theme = '';
-  var anim = { v: 0, last: 0, on: false }, animRaf = 0, lastW = 0;
+  var anim = { v: 0, last: 0, on: false }, animRaf = 0, lastW = 0, primed = false;
   if (TOUCH) sec.classList.add('ep-rv--touch');
   function animStep() {
     animRaf = 0;
@@ -34,8 +34,11 @@
     if (anim.on) animRaf = requestAnimationFrame(animStep);
   }
   function follow(target) {                                   // glide towards the scroll position: smooth, never instant
-    var now = performance.now(), dt = Math.min(0.05, Math.max(0.001, (now - (anim.last || now)) / 1000 || 0.016));
+    // real elapsed time since the last call (update() can run more than once in a frame: a repeat in the same instant adds nothing)
+    var now = performance.now(), dt = anim.last ? Math.min(0.05, (now - anim.last) / 1000) : 0.016;
+    if (anim.last && dt <= 0) { if (anim.on && !animRaf) animRaf = requestAnimationFrame(animStep); return; }
     anim.last = now;
+    if (!primed) { primed = true; anim.v = target; }            // arriving mid-page (reload, anchor): already in place, no replay
     var step = (target - anim.v) * (1 - Math.exp(-dt / 0.09)), cap = dt / 0.8;   // a full open takes at least 0.8 s
     anim.v += Math.max(-cap, Math.min(cap, step));
     anim.on = Math.abs(target - anim.v) > 0.0005;
@@ -97,9 +100,10 @@
     // the video is seen through a perfect circle that sits in the middle of the screen: it grows evenly as the section
     // arrives until it covers the corners, holds full screen, then shrinks back into a circle as it is pushed up and out
     var p1 = clamp((1 - rect.top / vh) * K);     // fully open after 1/K of a screen of scrolling
+    // desktop and touch alike: the circle glides to the scroll position with a speed limit, so a flick can't skip it
+    follow(p1);
+    p1 = anim.v;
     if (TOUCH) {
-      follow(clamp((1 - rect.top / vh) * K));                   // opens over ~60% of a screen of scrolling
-      p1 = anim.v;
       // nothing to draw (closed, or the ring has covered it, or the section has gone): let the browser skip it entirely
       sec.classList.toggle('rv-idle', p1 <= 0.001 || rect.bottom < vh * 0.25);
     }
