@@ -12,7 +12,6 @@ import {
   retry,
   sendText,
   setChatOpen,
-  warmChat,
   useChat,
   type Block,
   type BookingInput,
@@ -20,10 +19,10 @@ import {
   type ToolUse,
 } from '../../lib/chat';
 import { findRoom, type CatalogRoom } from '../../lib/chatCatalog';
+import ChatLauncher from './ChatLauncher';
 import '../EnquiryPill.css';
 import './ChatWidget.css';
 
-const DISMISSED_KEY = 'epiisod-enquiry-dismissed';
 /** Pages made of forms: on a phone the floating button steps aside there */
 const FORM_PAGES = ['/booking', '/contact', '/join-the-waitlist', '/account'];
 const ENQUIRIES_KEY = 'epiisod-enquiries';
@@ -576,13 +575,6 @@ function OutcomeLine({ outcome }: { outcome: Outcome }) {
 export default function ChatWidget() {
   const chat = useChat();
   const path = window.location.pathname.replace(/\/+$/, '');
-  const [dismissed, setDismissed] = useState(() => {
-    try {
-      return sessionStorage.getItem(DISMISSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
   const [shown, setShown] = useState(false);
   const [draft, setDraft] = useState('');
   const [full, setFull] = useState(() => {
@@ -711,34 +703,7 @@ export default function ChatWidget() {
 
   return (
     <>
-      {!dismissed && !chat.open && (
-        <div className={`enquiry-pill${shown ? ' is-shown' : ''}${FORM_PAGES.includes(path) ? ' enquiry-pill--forms' : ''}`}>
-          <button type="button" className="enquiry-pill__link" onPointerEnter={warmChat} onClick={() => setChatOpen(true)} aria-haspopup="dialog" aria-label="Chat with us">
-            <svg className="enquiry-pill__icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
-              <path d="M2 3.2h12v7.6H8.4L5 13.6v-2.8H2z" strokeLinejoin="round" />
-            </svg>
-            <span>Chat with us</span>
-            {tag && <span className="enquiry-pill__tag">{tag}</span>}
-          </button>
-          <button
-            type="button"
-            className="enquiry-pill__close"
-            aria-label="Hide chat button"
-            onClick={() => {
-              setDismissed(true);
-              try {
-                sessionStorage.setItem(DISMISSED_KEY, '1');
-              } catch {
-                /* private mode: it just comes back next page */
-              }
-            }}
-          >
-            <svg viewBox="0 0 10 10" width="8" height="8" aria-hidden="true" stroke="currentColor" strokeWidth="1.3">
-              <path d="M1 1l8 8M9 1L1 9" />
-            </svg>
-          </button>
-        </div>
-      )}
+      {!chat.open && <ChatLauncher shown={shown} tag={tag} forms={FORM_PAGES.includes(path)} />}
 
       {chat.open && (
         <section className={`chat${full ? ' chat--full' : ''}`} role="dialog" aria-label="EPIISOD Assistant">
