@@ -140,8 +140,26 @@
     var r = phone.getBoundingClientRect(), vh = window.innerHeight, cs = getComputedStyle(phone);
     return r.height > 120 && r.top >= -8 && r.bottom <= vh + 8 && cs.pointerEvents !== 'none' && +cs.opacity > 0.95 && cs.display !== 'none' && !document.hidden;
   }
-  (function watch() {
-    requestAnimationFrame(watch);
+  // the watch loop only runs while the phone is on (or next to) the screen and the tab is visible; anywhere else
+  // it stops, so it costs nothing for the rest of the page
+  var near = !('IntersectionObserver' in window), wRaf = 0;
+  function wake() { if (!wRaf && near && !document.hidden) wRaf = requestAnimationFrame(watch); }
+  function sleep() {
+    if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; }
+    document.documentElement.classList.remove('ep-in-app');
+    seenT = 0; if (shown) hideAll();
+  }
+  if (!near) {
+    new IntersectionObserver(function (es) {
+      near = es[es.length - 1].isIntersecting;
+      if (near) wake(); else sleep();
+    }, { rootMargin: '50% 0px 50% 0px' }).observe(phone);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sleep(); else wake(); });
+  function watch() {
+    wRaf = 0;
+    if (!near || document.hidden) return;
+    wRaf = requestAnimationFrame(watch);
     var ok = ready();
     // phones: the section line on the right edge sits over the controls sheet; it steps aside while the app is up
     document.documentElement.classList.toggle('ep-in-app', ok && !!phone.closest('.ep-msm_sheet'));
@@ -155,5 +173,6 @@
       return;
     }
     place();
-  })();
+  }
+  wake();
 })();

@@ -37,6 +37,26 @@
   };
   var vw = 0, vh = 0, raf = 0, sp = 0, open = null, dpr = 1, lastKey = '';
   var imgs = new Array(FRAMES), ready = new Array(FRAMES);
+  // decoded frames are held only in a window around the current one (W either side): 94 decoded frames would hold
+  // 200-440 MB, enough for iOS Safari to reload the tab. The downloaded images stay, so a frame that leaves the window is
+  // decoded again (off the main thread) as the scroll comes back to it; until then the image itself is drawn.
+  var bmp = new Array(FRAMES), pending = new Array(FRAMES), cur = -1, W = 8;
+  function want(i) { return Math.abs(i - cur) <= W; }
+  function ensure(i) {
+    if (!window.createImageBitmap || bmp[i] || pending[i] || !ready[i]) return;
+    pending[i] = true;
+    createImageBitmap(imgs[i]).then(function (b) {
+      pending[i] = false;
+      if (want(i) && !bmp[i]) { bmp[i] = b; } else if (b.close) b.close();
+    }, function () { pending[i] = false; });
+  }
+  function slide(c) {
+    if (c === cur) return;
+    cur = c;
+    for (var k = 0; k < FRAMES; k++) if (bmp[k] && !want(k)) { if (bmp[k].close) bmp[k].close(); bmp[k] = null; }
+    for (k = Math.max(0, c - W); k <= Math.min(FRAMES - 1, c + W); k++) ensure(k);
+  }
+  window.__epLocFrames = function () { return bmp.filter(Boolean).length; };
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -83,11 +103,10 @@
   function fetchOne(i, done) {
     var im = new Image();
     // decode off the main thread before the frame is ever drawn, so showing it for the first time costs nothing
-    function keep(src) { imgs[i] = src; ready[i] = true; lastKey = ''; tick(); if (done) done(); }
+    function keep() { imgs[i] = im; ready[i] = true; if (want(i)) ensure(i); lastKey = ''; tick(); if (done) done(); }
     im.onload = function () {
-      if (window.createImageBitmap) createImageBitmap(im).then(keep, function () { keep(im); });
-      else if (im.decode) im.decode().then(function () { keep(im); }, function () { keep(im); });
-      else keep(im);
+      if (im.decode) im.decode().then(keep, keep);
+      else keep();
     };
     im.onerror = function () { if (done) done(); };
     im.src = DIR + 'f' + pad(i) + '.webp';
@@ -108,6 +127,7 @@
   function draw(t) {
     // 16 frames a second through the aerial drift, 10 a second for the dive
     var fp = Math.max(0, Math.min(FRAMES - 1.001, t < DRIFT ? t * 16 : DRIFT * 16 + (t - DRIFT) * 10)), i0 = Math.floor(fp), u = fp - i0;
+    slide(i0);
     var a = nearest(i0, -1), b = nearest(i0 + 1, 1);
     if (a < 0 && b < 0) return;
     if (a < 0) a = b;
@@ -116,7 +136,7 @@
     var key = a + ':' + b + ':' + u.toFixed(2) + ':' + canvas.width + ':' + L.y.toFixed(1) + ':' + L.dw.toFixed(1);
     if (key === lastKey) return;
     lastKey = key;
-    var im = imgs[a], cw = canvas.width, ch = canvas.height;
+    var im = bmp[a] || imgs[a], cw = canvas.width, ch = canvas.height;
     var x = L.x * k, y = L.y * k, w = L.dw * k, h = L.dh * k;
     ctx.clearRect(0, 0, cw, ch);
     ctx.globalAlpha = 1;
@@ -127,7 +147,7 @@
     // a full soft cross-fade between neighbouring frames, so the footage flows instead of stepping (the lite mode keeps
     // only the nearest frame)
     var ba = window.__epLite ? (u < 0.5 ? 0 : 1) : u;
-    if (b !== a && ba > 0.01) { ctx.globalAlpha = ba; ctx.drawImage(imgs[b], x, y, w, h); ctx.globalAlpha = 1; }
+    if (b !== a && ba > 0.01) { ctx.globalAlpha = ba; ctx.drawImage(bmp[b] || imgs[b], x, y, w, h); ctx.globalAlpha = 1; }
     // zoomed out: the picture's top and bottom edges melt into the backdrop colours
     if (L.zo > 0.001 && (y > 0 || y + h < ch)) {
       ctx.globalCompositeOperation = 'destination-out';
