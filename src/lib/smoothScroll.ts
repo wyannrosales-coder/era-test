@@ -65,7 +65,14 @@ export function scrollToY(top: number, { immediate = false }: { immediate?: bool
 }
 
 /** Freeze page scrolling (e.g. behind an open menu panel), through Lenis when it's running. */
-export function setScrollLocked(locked: boolean) {
+/**
+ * Freeze or free the page under an overlay. Counted, so one overlay closing as another opens
+ * (the menu handing over to Book a tour) leaves the page frozen until the last one closes.
+ */
+let lockCount = 0;
+export function setScrollLocked(lock: boolean) {
+  lockCount = Math.max(0, lockCount + (lock ? 1 : -1));
+  const locked = lockCount > 0;
   if (locked) lenis?.stop();
   else lenis?.start();
   // Experience pages run their own Lenis (window.__lenis): hold that one too

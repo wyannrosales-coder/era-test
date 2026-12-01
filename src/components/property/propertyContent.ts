@@ -141,10 +141,6 @@ const MACQUARIE_PARK_STAYS: Stay[] = [
   { id: 'short-stay-term', group: 'Short Stay', label: 'Min 12 weeks, move out by 12 Feb 2027', checkIn: { from: '2026-01-01', to: '2026-11-20' }, prices: { signature: 816, aspect: 826 } },
 ];
 
-// TODO: replace with the real answers — the design only lists the questions.
-const PENDING_ANSWER =
-  'Our team is preparing a detailed answer. In the meantime, visit the FAQ page or contact us and we will be happy to help.';
-
 /** Content for EPIISOD Macquarie Park (Figma 539:13190). */
 export const MACQUARIE_PARK: PropertyContent = {
   experienceHref: experienceHref('macquarie-park'),
@@ -233,5 +229,6 @@ export const MACQUARIE_PARK: PropertyContent = {
     'Will I be able to select my own desired room?',
     'Can I live with my friends or specify preferences for my roommates?',
     'Can I have additional occupant staying with me throughout my lease?',
-  ].map((question) => ({ question, answer: PENDING_ANSWER })),
+    // The answers are the FAQ page's (faq/faqContent.ts), looked up by Faqs.tsx so they load with the page
+  ].map((question) => ({ question, answer: '' })),
 };

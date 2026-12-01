@@ -9,6 +9,7 @@ import pool from '../assets/wellness-pool.jpg';
 import studio from '../assets/property/amenity-04.jpg';
 import keyAccess from '../assets/property/amenity-01.jpg';
 import './WellnessReveal.css';
+import { srcSetFor } from '../lib/srcset';
 
 gsap.registerPlugin(SplitText);
 
@@ -303,14 +304,14 @@ export default function WellnessReveal({ offset, stepScroll }: WellnessRevealPro
           <div className="wellness-reveal__big">
             {STORIES.map((s, i) => (
               <div key={s.label} className={`wellness-reveal__big-img wellness-reveal__big-img--${i + 1}`}>
-                <img loading="lazy" decoding="async" src={s.image} alt="" draggable={false} />
+                <img loading="lazy" decoding="async" src={s.image} srcSet={srcSetFor(s.image)} sizes="(max-width: 700px) 100vw, 50vw" alt="" draggable={false} />
               </div>
             ))}
           </div>
           <div className="wellness-reveal__small">
             {STORIES.map((s) => (
               <div key={s.label} className="wellness-reveal__small-img">
-                <img loading="lazy" decoding="async" src={s.detail} alt="" draggable={false} />
+                <img loading="lazy" decoding="async" src={s.detail} srcSet={srcSetFor(s.detail)} sizes="(max-width: 700px) 100vw, 50vw" alt="" draggable={false} />
               </div>
             ))}
           </div>

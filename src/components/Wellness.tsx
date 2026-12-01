@@ -8,6 +8,7 @@ import dots1 from '../assets/dots-1.svg';
 import dots2 from '../assets/dots-2.svg';
 import dots3 from '../assets/dots-3.svg';
 import './Wellness.css';
+import { srcSetFor } from '../lib/srcset';
 
 type Story = {
   title: ReactNode;
@@ -192,7 +193,7 @@ export default function Wellness({ offset, stepScroll }: WellnessProps) {
                 onClick={() => i !== current && goTo(i)}
               >
                 <div className="wellness__frame">
-                  <img loading="lazy" decoding="async" src={s.image} alt="" draggable={false} />
+                  <img loading="lazy" decoding="async" src={s.image} srcSet={srcSetFor(s.image)} sizes="(max-width: 700px) 100vw, 50vw" alt="" draggable={false} />
                 </div>
               </div>
             ))}

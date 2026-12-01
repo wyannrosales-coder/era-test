@@ -6,6 +6,7 @@ import pin from '../../assets/coming-soon/icon-location-pin-light.svg';
 import type { Property } from '../locationData';
 import './ComingSoonHero.css';
 import { HIGH_PRIORITY } from '../../lib/img';
+import { srcSetFor } from '../../lib/srcset';
 
 const BRAND = 'EPIISOD';
 
@@ -38,7 +39,7 @@ export default function ComingSoonHero({ property }: { property: Property }) {
 
   return (
     <section ref={sectionRef} className="coming-soon-hero">
-      <img {...HIGH_PRIORITY} className="coming-soon-hero__image" src={property.heroImage ?? property.image} alt="" />
+      <img {...HIGH_PRIORITY} className="coming-soon-hero__image" src={property.heroImage ?? property.image} srcSet={srcSetFor(property.heroImage ?? property.image)} sizes="100vw" alt="" />
       <div className="coming-soon-hero__overlay" aria-hidden />
       <div className="coming-soon-hero__shade" aria-hidden />
 

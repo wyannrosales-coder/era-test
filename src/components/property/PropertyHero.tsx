@@ -1,14 +1,19 @@
-import { useRef } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import VLine from '../VLine';
 import { gsap, useGSAP } from '../../lib/smoothScroll';
 import heroLine from '../../assets/hero-line.svg';
 import arrowRight from '../../assets/arrow-right-white.svg';
 import play from '../../assets/property/icon-play-white.svg';
 import tour360 from '../../assets/property/icon-360.svg';
-import photos from '../../assets/property/icon-photos.svg';
+import photosIcon from '../../assets/property/icon-photos.svg';
 import type { PropertyContent } from './propertyContent';
 import './PropertyHero.css';
 import { HIGH_PRIORITY } from '../../lib/img';
+import { srcSetFor } from '../../lib/srcset';
+
+// The viewers load only when opened
+const Lightbox = lazy(() => import('../ui/Lightbox'));
+const TourModal = lazy(() => import('../ui/TourModal'));
 
 type PropertyHeroProps = {
   content: PropertyContent;
@@ -22,6 +27,14 @@ type PropertyHeroProps = {
  */
 export default function PropertyHero({ content, onSeeRooms }: PropertyHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [viewer, setViewer] = useState<'photos' | 'tour' | null>(null);
+  // Every photo of the property: the hero, the amenities, then each room's
+  const photos = useMemo(
+    () => [...new Set([content.hero, ...content.amenities.map((a) => a.image), ...content.roomDetails.flatMap((r) => r.photos)])].filter(Boolean),
+    [content],
+  );
+  const tour = content.roomDetails.find((r) => r.virtualTour)?.virtualTour;
+  const name = `${content.brand} ${content.place}`;
 
   useGSAP(
     () => {
@@ -47,6 +60,8 @@ export default function PropertyHero({ content, onSeeRooms }: PropertyHeroProps)
         {...HIGH_PRIORITY}
         className="property-hero__image"
         src={content.hero}
+        srcSet={srcSetFor(content.hero)}
+        sizes="100vw"
         style={content.heroPosition ? { objectPosition: content.heroPosition } : undefined}
         alt=""
       />
@@ -75,24 +90,37 @@ export default function PropertyHero({ content, onSeeRooms }: PropertyHeroProps)
             )}
           </div>
 
+          {/* Only what the property has: its virtual tour and its photos (a property video comes back once there is one) */}
           <div className="property-hero__media">
-            <a href="#" className="property-hero__media-link">
-              <img src={play} width={24} height={24} alt="" />
-              <span>Property video</span>
-            </a>
-            <a href="#" className="property-hero__media-link">
-              <span className="property-hero__icon-360">
-                <img src={tour360} width={28.86} height={19.651} alt="" />
-              </span>
-              <span>360 virtual tour</span>
-            </a>
-            <a href="#" className="property-hero__media-link">
-              <img src={photos} width={24} height={24} alt="" />
-              <span>See all photos</span>
-            </a>
+            {tour && (
+              <a
+                href={tour}
+                className="property-hero__media-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setViewer('tour');
+                }}
+              >
+                <span className="property-hero__icon-360">
+                  <img src={tour360} width={28.86} height={19.651} alt="" />
+                </span>
+                <span>360 virtual tour</span>
+              </a>
+            )}
+            {photos.length > 1 && (
+              <button type="button" className="property-hero__media-link" onClick={() => setViewer('photos')}>
+                <img src={photosIcon} width={24} height={24} alt="" />
+                <span>See all photos</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        {viewer === 'photos' && <Lightbox photos={photos} start={0} name={name} onClose={() => setViewer(null)} />}
+        {viewer === 'tour' && tour && <TourModal url={tour} title={name} onClose={() => setViewer(null)} />}
+      </Suspense>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { FAQ_TOPICS } from '../faq/faqContent';
 import { useId, useRef, useState } from 'react';
 import VLine from '../VLine';
 import { gsap, useGSAP } from '../../lib/smoothScroll';
@@ -7,6 +8,13 @@ import photoLeft from '../../assets/partners-left.jpg';
 import photoRight from '../../assets/partners-right.jpg';
 import type { PropertyContent } from './propertyContent';
 import './Faqs.css';
+
+
+/** Every answer on the FAQ page, by question (normalised), for the questions a property lists. */
+const norm = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const ANSWERS = new Map(FAQ_TOPICS.flatMap((t) => t.questions.map((q) => [norm(q.question), q.answer] as const)));
+const answerFor = (question: string) =>
+  ANSWERS.get(norm(question)) ?? '<p>Please see our <a href="/faqs">FAQ page</a> or contact our team.</p>';
 
 /**
  * FAQs (Figma 539:13719): an accordion, one answer open at a time.
@@ -81,7 +89,8 @@ export default function Faqs({ id, content }: { id: string; content: PropertyCon
               </button>
               <div id={panelId} className="type-body-m faqs__answer" role="region">
                 <div className="faqs__answer-clip">
-                  <p>{answer}</p>
+                  {/* The live site's answers: HTML with links and lists (our own content) */}
+                  <div className="faqs__answer-body" dangerouslySetInnerHTML={{ __html: answer || answerFor(question) }} />
                 </div>
               </div>
             </div>

@@ -108,10 +108,53 @@
   overflow: hidden;
 }
 
-.faqs__answer p {
+.faqs__answer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   padding: 0 32px 24px 0;
   font-weight: 300;
   color: var(--text-mid);
+}
+
+.faqs__answer-body p {
+  margin: 0;
+}
+
+.faqs__answer-body :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.faqs__answer-body strong {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.faqs__answer-body a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.faqs__answer-body a:hover {
+  color: var(--accent-text);
+}
+
+.faqs__answer-body img {
+  display: block;
+  max-width: min(100%, 480px);
+  height: auto;
+  margin: 8px 0;
+}
+
+.faqs__answer-body img.faq-store-badge {
+  display: inline-block;
+  width: 160px;
+  margin: 4px 0;
 }
 
 .faqs__cta {

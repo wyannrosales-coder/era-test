@@ -5,6 +5,7 @@ import { gsap, useGSAP } from '../lib/smoothScroll';
 import line from '../assets/partners-line.svg';
 import './PageHero.css';
 import { HIGH_PRIORITY } from '../lib/img';
+import { srcSetFor } from '../lib/srcset';
 
 type PageHeroProps = {
   eyebrow: string;
@@ -84,13 +85,13 @@ export default function PageHero({
         </div>
 
         <div className="page-hero__photo page-hero__photo--left">
-          <img {...HIGH_PRIORITY} src={photos.left} alt="" />
+          <img {...HIGH_PRIORITY} src={photos.left} srcSet={srcSetFor(photos.left)} sizes="50vw" alt="" />
         </div>
         <div className="page-hero__photo page-hero__photo--right">
-          <img {...HIGH_PRIORITY} src={photos.right} alt="" />
+          <img {...HIGH_PRIORITY} src={photos.right} srcSet={srcSetFor(photos.right)} sizes="50vw" alt="" />
         </div>
         <div className="page-hero__photo page-hero__photo--single">
-          <img {...HIGH_PRIORITY} src={photos[phonePhoto]} alt="" />
+          <img {...HIGH_PRIORITY} src={photos[phonePhoto]} srcSet={srcSetFor(photos[phonePhoto])} sizes="100vw" alt="" />
         </div>
       </div>
     </section>

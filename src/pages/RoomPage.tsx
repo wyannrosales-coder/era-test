@@ -32,6 +32,7 @@ import dropdownIcon from '../assets/property/room-details/icons/dropdown.svg';
 import calendarIcon from '../assets/property/room-details/icons/calendar.svg';
 import infoIcon from '../assets/property/room-details/icons/info.svg';
 import closeIcon from '../assets/menu/close.svg';
+import Lightbox from '../components/ui/Lightbox';
 import './RoomPage.css';
 import Select from '../components/ui/Select';
 import DateField from '../components/ui/DateField';
@@ -120,62 +121,6 @@ const registerHref = (liveUrl: string, property: string, stay: Stay | null, date
   if (date) params.set('check_in_date', date.replace(/-/g, '_'));
   return `${new URL(liveUrl).origin}/en-au/contact?${params}`;
 };
-
-/** Every photo, full screen: arrows, keyboard or thumbnails to move; Escape to close. */
-function Lightbox({ photos, start, name, onClose }: { photos: string[]; start: number; name: string; onClose: () => void }) {
-  const [index, setIndex] = useState(start);
-  const step = useCallback((dir: number) => setIndex((i) => (i + dir + photos.length) % photos.length), [photos.length]);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    setScrollLocked(true);
-    closeRef.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') step(1);
-      if (e.key === 'ArrowLeft') step(-1);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      setScrollLocked(false);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [onClose, step]);
-  return (
-    <div className="room-lightbox" role="dialog" aria-modal="true" aria-label={`${name} photos`} data-lenis-prevent>
-      <div className="room-lightbox__top">
-        <p className="room-lightbox__count">
-          {index + 1} / {photos.length}
-        </p>
-        <button ref={closeRef} type="button" className="room-lightbox__close" aria-label="Close photos" onClick={onClose}>
-          <img src={closeIcon} width={24} height={24} alt="" />
-        </button>
-      </div>
-      <div className="room-lightbox__stage">
-        <button type="button" className="room-lightbox__arrow" aria-label="Previous photo" onClick={() => step(-1)}>
-          <img loading="lazy" decoding="async" src={arrowWhite} width={24} height={24} alt="" style={{ transform: 'scaleX(-1)' }} />
-        </button>
-        <img loading="lazy" decoding="async" key={index} className="room-lightbox__image" src={photos[index]} alt={`${name}, photo ${index + 1}`} />
-        <button type="button" className="room-lightbox__arrow" aria-label="Next photo" onClick={() => step(1)}>
-          <img loading="lazy" decoding="async" src={arrowWhite} width={24} height={24} alt="" />
-        </button>
-      </div>
-      <div className="room-lightbox__thumbs">
-        {photos.map((p, i) => (
-          <button
-            key={p}
-            type="button"
-            className={`room-lightbox__thumb${i === index ? ' is-current' : ''}`}
-            aria-label={`Photo ${i + 1}`}
-            aria-current={i === index}
-            onClick={() => setIndex(i)}
-          >
-            <img loading="lazy" decoding="async" src={p} alt="" />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** How far the plan zooms in when it's clicked in the viewer. */
 const PLAN_ZOOM = 2.4;
@@ -389,7 +334,7 @@ function BookingCard({
               <strong>
                 {currency} {price}
               </strong>
-              <span>wk / person</span>
+              <span>/ week</span>
             </span>
           </p>
         )}
@@ -829,7 +774,7 @@ export default function RoomPage({
               <strong>
                 {content.roomCurrency} {stays.find((s) => s.id === stayId)?.prices[room.id] ?? room.price}
               </strong>
-              <span>wk / person</span>
+              <span>/ week</span>
             </p>
           )}
           <button

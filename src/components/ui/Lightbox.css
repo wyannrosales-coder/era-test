@@ -1,0 +1,125 @@
+/* All photos, full screen (Lightbox.tsx): used by the room and property pages */
+.room-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px var(--page-gutter);
+  background: rgba(20, 10, 6, 0.96);
+  animation: room-lightbox-in 300ms var(--ease-in-out);
+}
+
+@keyframes room-lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.room-lightbox__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--bronze-300);
+}
+
+.room-lightbox__count {
+  font-size: 16px;
+  letter-spacing: 1.6px;
+}
+
+.room-lightbox__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bronze-300);
+  cursor: pointer;
+}
+
+.room-lightbox__stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.room-lightbox__image {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: contain;
+  animation: room-lightbox-in 350ms var(--ease-in-out);
+}
+
+.room-lightbox__arrow {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: none;
+  cursor: pointer;
+  transition: background-color 250ms var(--ease-in-out);
+}
+
+.room-lightbox__arrow:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.room-lightbox__thumbs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.room-lightbox__thumb {
+  flex-shrink: 0;
+  width: 88px;
+  height: 60px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: none;
+  opacity: 0.55;
+  cursor: pointer;
+  transition:
+    opacity 250ms var(--ease-in-out),
+    border-color 250ms var(--ease-in-out);
+}
+
+.room-lightbox__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.room-lightbox__thumb:hover,
+.room-lightbox__thumb.is-current {
+  opacity: 1;
+}
+
+.room-lightbox__thumb.is-current {
+  border-color: var(--bronze-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-lightbox,
+  .room-lightbox__image {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Phones: swipe the thumbnails; the arrows step aside */
+@media (max-width: 700px) {
+  .room-lightbox__arrow {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@ import life2 from '../assets/life-2.jpg';
 import life3 from '../assets/life-3.jpg';
 import life4 from '../assets/life-4.jpg';
 import './LifeIntro.css';
+import { srcSetFor } from '../lib/srcset';
 
 type LifeIntroProps = {
   onNext: () => void;
@@ -26,16 +27,16 @@ export default function LifeIntro({ onNext }: LifeIntroProps) {
       </div>
 
       <div className="life-intro__photo life-intro__photo--1" data-parallax>
-        <img loading="lazy" decoding="async" src={life1} alt="" draggable={false} />
+        <img loading="lazy" decoding="async" src={life1} srcSet={srcSetFor(life1)} sizes="(max-width: 700px) 50vw, 25vw" alt="" draggable={false} />
       </div>
       <div className="life-intro__photo life-intro__photo--2" data-parallax>
-        <img loading="lazy" decoding="async" src={life2} alt="" draggable={false} />
+        <img loading="lazy" decoding="async" src={life2} srcSet={srcSetFor(life2)} sizes="(max-width: 700px) 50vw, 25vw" alt="" draggable={false} />
       </div>
       <div className="life-intro__photo life-intro__photo--3" data-parallax>
-        <img loading="lazy" decoding="async" src={life3} alt="" draggable={false} />
+        <img loading="lazy" decoding="async" src={life3} srcSet={srcSetFor(life3)} sizes="(max-width: 700px) 50vw, 25vw" alt="" draggable={false} />
       </div>
       <div className="life-intro__photo life-intro__photo--4" data-parallax>
-        <img loading="lazy" decoding="async" src={life4} alt="" draggable={false} />
+        <img loading="lazy" decoding="async" src={life4} srcSet={srcSetFor(life4)} sizes="(max-width: 700px) 50vw, 25vw" alt="" draggable={false} />
       </div>
     </div>
   );

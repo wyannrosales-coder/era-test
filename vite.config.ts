@@ -10,9 +10,14 @@ import { execFileSync } from 'node:child_process';
  * at most 2400px wide (photos at quality 78; PNGs near-lossless, keeping transparency and
  * crisp line art), unless that wouldn't save at least 5%. The source files are untouched.
  * Results are cached in node_modules/.cache, so only new or changed images are re-encoded.
+ *
+ * Photos wider than SMALLER also ship 640 and 1280px copies, registered with lib/srcset.ts so an
+ * <img> can offer them (`srcSet={srcSetFor(src)}`): phones then download the small one.
  */
 function optimizeImages(): Plugin {
   const MAX_WIDTH = 2400;
+  /** The smaller copies, and the width a photo must exceed to get them */
+  const SMALLER = [640, 1280];
   const cacheDir = resolve(__dirname, 'node_modules/.cache/optimized-images');
   let saved = 0;
   let count = 0;
@@ -50,7 +55,34 @@ function optimizeImages(): Plugin {
         count += 1;
       }
       const ref = this.emitFile({ type: 'asset', name, source: out ?? source });
-      return `export default import.meta.ROLLUP_FILE_URL_${ref};`;
+
+      // Smaller copies of a large photo (not line art: PNGs keep their one size)
+      const variants: { ref: string; width: number }[] = [];
+      if (out && !isPng) {
+        const { default: sharp } = await import('sharp');
+        const { width = 0 } = await sharp(source, { failOn: 'none' }).rotate().metadata();
+        const full = Math.min(width, MAX_WIDTH);
+        for (const w of SMALLER) {
+          if (full <= w * 1.25) continue;
+          const vKey = join(cacheDir, `${key}-${w}.webp`);
+          let buf: Buffer;
+          if (existsSync(vKey)) buf = readFileSync(vKey);
+          else {
+            buf = await sharp(source, { failOn: 'none' }).rotate().resize({ width: w }).webp({ quality: 76, effort: 5 }).toBuffer();
+            writeFileSync(vKey, buf);
+          }
+          variants.push({ ref: this.emitFile({ type: 'asset', name: name.replace(/\.webp$/, `-${w}.webp`), source: buf }), width: w });
+        }
+        if (variants.length) variants.push({ ref, width: full });
+      }
+      if (!variants.length) return `export default import.meta.ROLLUP_FILE_URL_${ref};`;
+      const set = variants.map((v) => `\${import.meta.ROLLUP_FILE_URL_${v.ref}} ${v.width}w`).join(', ');
+      return [
+        `import { registerSrcSet } from ${JSON.stringify(resolve(__dirname, 'src/lib/srcset.ts'))};`,
+        `const src = import.meta.ROLLUP_FILE_URL_${ref};`,
+        `registerSrcSet(src, \`${set}\`);`,
+        `export default src;`,
+      ].join('\n');
     },
     buildEnd() {
       if (count) this.info(`optimize-images: ${count} images as WebP, ${(saved / 1048576).toFixed(1)} MB saved`);
@@ -167,7 +199,9 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules/maplibre-gl') || id.includes('node_modules/@maplibre')) return 'maplibre';
           if (id.includes('node_modules/leaflet')) return 'leaflet';
-          if (id.includes('node_modules/three')) return 'three';
+          // Only three's core: its loaders and controls go with the building viewer that uses them, so
+          // the homepage coin doesn't download them
+          if (id.includes('node_modules/three/build')) return 'three';
         },
       },
     },

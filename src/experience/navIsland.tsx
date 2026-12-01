@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import Nav from '../components/Nav';
 import ChatWidget from '../components/chat/ChatWidget';
 import AuthHost from '../components/auth/AuthHost';
+import TourHost from '../components/tour/TourHost';
 import '../styles/tokens.css';
 import '../styles/type.css';
 import '../styles/lux.css';
@@ -65,6 +66,7 @@ if (mount) {
     <>
       <ChatWidget />
       <AuthHost />
+      <TourHost />
     </>,
   );
 }

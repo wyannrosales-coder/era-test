@@ -447,7 +447,7 @@ function Booking({ tool, disabled }: ElementProps) {
       <label className={`chat-check${tried && !agree.terms ? ' has-error' : ''}`}>
         <input type="checkbox" checked={agree.terms} disabled={disabled} onChange={(e) => setAgree((a) => ({ ...a, terms: e.target.checked }))} />
         <span>
-          I have read and agree to the Tenancy Agreement, the EPIISOD House Rules and the <a href="/privacy">Privacy Policy</a>.
+          I have read and agree to the Tenancy Agreement, the EPIISOD House Rules and the <a href="https://epiisod.com/en-au/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
         </span>
       </label>
       <label className={`chat-check${tried && !agree.notices ? ' has-error' : ''}`}>

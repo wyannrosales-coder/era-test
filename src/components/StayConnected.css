@@ -21,6 +21,30 @@
   text-align: center;
 }
 
+.stay-connected__lede {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+  margin: -8px auto 0;
+  text-align: center;
+  color: var(--text-mid);
+}
+
+.stay-connected__lede p {
+  margin: 0;
+}
+
+.stay-connected__now a {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stay-connected__now a:hover {
+  color: var(--accent-text);
+}
+
 .stay-connected__form {
   display: flex;
   align-items: flex-start;

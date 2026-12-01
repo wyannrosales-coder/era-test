@@ -7,6 +7,7 @@ import tiktok from '../../assets/contact/tiktok-light.svg';
 import facebook from '../../assets/contact/facebook-light.svg';
 import instagram from '../../assets/contact/instagram-light.svg';
 import { useInstagramFeed } from './instagramFeed';
+import { SOCIAL_LINKS } from '../../lib/siteLinks';
 import type { InstagramPost } from './instagramFeed';
 import './InstagramStrip.css';
 
@@ -40,9 +41,9 @@ const DRAG_THRESHOLD = 5;
 /** How quickly a released drag's coasting fades (per second). */
 const FRICTION = 4;
 const SOCIALS = [
-  { name: 'TikTok', icon: tiktok },
-  { name: 'Facebook', icon: facebook },
-  { name: 'Instagram', icon: instagram },
+  { name: 'TikTok', icon: tiktok, href: SOCIAL_LINKS.tiktok },
+  { name: 'Facebook', icon: facebook, href: SOCIAL_LINKS.facebook },
+  { name: 'Instagram', icon: instagram, href: SOCIAL_LINKS.instagram },
 ];
 
 /**
@@ -219,9 +220,9 @@ export default function InstagramStrip() {
           <div className="instagram__follow">
             <p>Follow Us</p>
             <ul>
-              {SOCIALS.map(({ name, icon }) => (
+              {SOCIALS.map(({ name, icon, href }) => (
                 <li key={name}>
-                  <a href="#" aria-label={name}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`EPIISOD on ${name}`}>
                     <img loading="lazy" decoding="async" src={icon} width={34} height={34} alt="" />
                   </a>
                 </li>

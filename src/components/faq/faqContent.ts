@@ -63,7 +63,7 @@ export const FAQ_TOPICS: FaqTopic[] = [
       },
       {
         question: "Can I view the accommodation before applying?",
-        answer: "<p>As the property is not yet ready, we are unable to provide tours of the actual building. However, you are welcome to visit our show flat, where we can walk you through the layout, furnishings, and facilities to give you a clear idea of what to expect.</p><p>To schedule a showflat tour, please contact our team:</p><p>✉ <a href=\"mailto:empsydney@epiisod.com\">empsydney@epiisod.com</a><br>☎ <a href=\"tel:+61 (0) 417 977 706\">+61 (0) 417 977 706</a></p><p>Weekdays 9am to 5pm Sydney Time (Exclude Public Holiday)</p>",
+        answer: "<p>Yes. You are welcome to visit EPIISOD Macquarie Park in person, or join a live video tour from home. Choose <strong>Book a tour</strong> at the top of any page and we will confirm a time with you.</p><p>You can also contact our team:</p><p>✉ <a href=\"mailto:empsydney@epiisod.com\">empsydney@epiisod.com</a><br>☎ <a href=\"tel:+61417977706\">+61 (0) 417 977 706</a></p><p>Weekdays 9am to 5pm Sydney Time (Exclude Public Holiday)</p>",
       },
       {
         question: "What is included in my rent?",
@@ -79,7 +79,7 @@ export const FAQ_TOPICS: FaqTopic[] = [
       },
       {
         question: "Can I have additional occupant staying with me throughout my lease?",
-        answer: "<p>At EPIISOD Macquarie Park, we allow another occupant to stay with you for an additional $60 per week, depending on your selected room:</p><ul><li>Empowered Studio</li><li>Premier Empowered Studio</li></ul><p>For more information, please contact our team at EPIISOD Macquarie Park:</p><p>✉ <a href=\"mailto:empsydney@epiisod.com\">empsydney@epiisod.com</a><br>☎ <a href=\"tel:+61 (0) 417 977 706\">+61 (0) 417 977 706</a></p><p>Weekdays 9am to 5pm Sydney Time (Exclude Public Holiday)</p>",
+        answer: "<p>Our rooms are for one resident. A request for a second occupant is considered case by case, so please contact our team before you book:</p><p>✉ <a href=\"mailto:empsydney@epiisod.com\">empsydney@epiisod.com</a><br>☎ <a href=\"tel:+61417977706\">+61 (0) 417 977 706</a></p><p>Weekdays 9am to 5pm Sydney Time (Exclude Public Holiday)</p>",
       },
       {
         question: "If I fail to make payment for an extended period, will my contract be automatically terminated?",

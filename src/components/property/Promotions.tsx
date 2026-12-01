@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import PromoCard from '../promotions/PromoCard';
+import { offerHref } from '../promotions/promotionsData';
+import { scrollToSection } from '../Nav';
 import CarouselArrows from '../ui/CarouselArrows';
 import { usePromoCarousel } from '../promotions/usePromoCarousel';
 import type { PropertyContent } from './propertyContent';
@@ -34,10 +36,17 @@ export default function Promotions({ id, content }: { id: string; content: Prope
             <p className="type-body-m promo-banner__body">{promotion.text}</p>
           </div>
           <div className="promo-banner__actions">
-            <a href="#" className="promo-banner__button">
+            <a href={offerHref(promotion.title)} className="promo-banner__button">
               Learn more
             </a>
-            <a href="#" className="promo-banner__button promo-banner__button--solid">
+            <a
+              href="#rooms"
+              className="promo-banner__button promo-banner__button--solid"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('rooms');
+              }}
+            >
               Book a room
             </a>
           </div>

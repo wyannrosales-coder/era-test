@@ -3,8 +3,6 @@ import { gsap, ScrollTrigger, useGSAP } from '../lib/smoothScroll';
 import tiktok from '../assets/footer/tiktok.svg';
 import facebook from '../assets/footer/facebook.svg';
 import instagram from '../assets/footer/instagram.svg';
-import wechat from '../assets/footer/wechat.svg';
-import whatsapp from '../assets/footer/whatsapp.svg';
 import wm01 from '../assets/footer/wordmark-01.svg';
 import wm02 from '../assets/footer/wordmark-02.svg';
 import wm03 from '../assets/footer/wordmark-03.svg';
@@ -22,6 +20,9 @@ import lobeRight from '../assets/footer/emblem-lobe-right.svg';
 import lobeBottom from '../assets/footer/emblem-lobe-bottom.svg';
 import lobeLeft from '../assets/footer/emblem-lobe-left.svg';
 import { FOOTER_VARIANT } from '../lib/navVariant';
+import { POLICY_LINKS, SOCIAL_LINKS } from '../lib/siteLinks';
+import { tourLink } from '../lib/tour';
+import { PROPERTIES, REGIONS } from './locationData';
 import './Footer.css';
 
 /** The giant EPIISOD wordmark's parts, positioned as in Figma 539:18159 (top right bottom left, %). */
@@ -66,45 +67,53 @@ const LOBES: { src: string; box: number[]; arc: number; turn: number }[] = [
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
+/** EPIISOD's accounts (lib/siteLinks.ts); WeChat and WhatsApp come back once they have links */
 const SOCIALS = [
-  { name: 'TikTok', icon: tiktok },
-  { name: 'Facebook', icon: facebook },
-  { name: 'Instagram', icon: instagram },
-  { name: 'WeChat', icon: wechat },
-  { name: 'WhatsApp', icon: whatsapp },
+  { name: 'TikTok', icon: tiktok, href: SOCIAL_LINKS.tiktok },
+  { name: 'Facebook', icon: facebook, href: SOCIAL_LINKS.facebook },
+  { name: 'Instagram', icon: instagram, href: SOCIAL_LINKS.instagram },
 ];
 
-const LOCATIONS = [
-  { city: 'Sydney', sites: ['Macquarie Park'] },
-  { city: 'Perth', sites: ['Fairway', 'Stirling'] },
-  { city: 'Melbourne', sites: ['North Melbourne', 'Central Melbourne'] },
-  { city: 'London', sites: ['Euston'] },
+/** Every property, by city in the regions' order, from the one list (locationData.ts) */
+const LOCATIONS = REGIONS.flatMap((r) => r.cities)
+  .map((city) => ({ city, sites: PROPERTIES.filter((p) => p.city === city) }))
+  .filter((c) => c.sites.length);
+
+type FooterLink = { label: string; href: string; external?: boolean; tour?: boolean };
+const EPIISOD_LINKS: FooterLink[] = [
+  { label: 'About us', href: '/about' },
+  { label: 'Why EPIISOD', href: '/why-epiisod' },
+  { label: 'Experience', href: '/experience' },
+  { label: 'Promotions', href: '/promotions' },
+  { label: 'For parents', href: '/blog/for-parents' },
+  { label: 'For international students', href: '/blog/for-international-students' },
+];
+const CONTACT_LINKS: FooterLink[] = [
+  { label: 'Contact us', href: '/contact' },
+  { label: 'Book a tour', href: '/contact?enquiry=tour', tour: true },
+  { label: 'Join the waitlist', href: '/join-the-waitlist' },
+  { label: 'FAQs', href: '/faqs' },
+];
+const POLICIES: FooterLink[] = [
+  { label: 'Privacy policy', href: POLICY_LINKS.privacy, external: true },
+  { label: 'Cancellation policy', href: POLICY_LINKS.cancellation, external: true },
+  { label: 'Cookie policy', href: POLICY_LINKS.cookies, external: true },
 ];
 
-const EPIISOD_LINKS = ['About', 'Why EPIISOD', 'Experience', 'For Parents', 'For International Students', 'Blog'];
-const CONTACT_LINKS = ['Contact Us', 'Book a Tour', 'FAQS'];
-const POLICY_LINKS = ['Cancellation', 'Policy 1', 'Policy 2'];
-/** Footer links with a page so far; the rest link to '#' until their pages exist. */
-const LINK_HREFS: Record<string, string> = {
-  About: '/about',
-  'Why EPIISOD': '/why-epiisod',
-  Experience: '/experience',
-  'For Parents': '/blog/for-parents',
-  'For International Students': '/blog/for-international-students',
-  Blog: '/blog/for-parents',
-  'Contact Us': '/contact',
-  FAQS: '/faqs',
-};
-const LEGAL_LINKS = ['Terms and Condition', 'Something something', 'Something something'];
-
-function LinkGroup({ title, links }: { title: string; links: string[] }) {
+function LinkGroup({ title, links }: { title: string; links: FooterLink[] }) {
   return (
     <div className="footer__group">
       <h2 className="type-h5 footer__heading">{title}</h2>
       <ul className="footer__links">
         {links.map((link) => (
-          <li key={link}>
-            <a href={LINK_HREFS[link] ?? '#'}>{link}</a>
+          <li key={link.label}>
+            {link.tour ? (
+              <a {...tourLink()}>{link.label}</a>
+            ) : (
+              <a href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                {link.label}
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -462,7 +471,7 @@ export default function Footer() {
                 <ul className="footer__socials" translate="no">
                   {SOCIALS.map((s) => (
                     <li key={s.name}>
-                      <a href="#" aria-label={s.name}>
+                      <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`EPIISOD on ${s.name}`}>
                         <img loading="lazy" decoding="async" src={s.icon} width={34} height={34} alt="" />
                       </a>
                     </li>
@@ -479,8 +488,11 @@ export default function Footer() {
                     <ul key={loc.city} className="footer__links">
                       <li className="footer__city">{loc.city}</li>
                       {loc.sites.map((site) => (
-                        <li key={site}>
-                          <a href="#">{site}</a>
+                        <li key={site.id}>
+                          <a href={site.href ?? '/find-a-room'}>
+                            {site.name.replace(/^EPIISOD\s+/, '')}
+                            {site.comingSoon && <span className="footer__soon"> · {site.openingYear ?? 'Soon'}</span>}
+                          </a>
                         </li>
                       ))}
                     </ul>
@@ -491,14 +503,18 @@ export default function Footer() {
 
             <div className="footer__column">
               <LinkGroup title="Contact" links={CONTACT_LINKS} />
-              <LinkGroup title="Policies" links={POLICY_LINKS} />
+              <LinkGroup title="Policies" links={POLICIES} />
             </div>
           </div>
 
           <p className="footer__legal">
-            {LEGAL_LINKS.map((link, i) => (
-              <span key={i}>{link}</span>
-            ))}
+            <span>© {new Date().getFullYear()} EPIISOD Student Living</span>
+            <a href={POLICY_LINKS.privacy} target="_blank" rel="noopener noreferrer">
+              Privacy
+            </a>
+            <a href={POLICY_LINKS.cookies} target="_blank" rel="noopener noreferrer">
+              Cookies
+            </a>
           </p>
         </div>
       </div>

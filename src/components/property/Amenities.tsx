@@ -8,6 +8,7 @@ import play from '../../assets/property/icon-play-white.svg';
 import type { Amenity, PropertyContent } from './propertyContent';
 import { EXPERIENCE_URL } from '../../lib/links';
 import './Amenities.css';
+import { srcSetFor } from '../../lib/srcset';
 
 /** Figma sizes: the opening window, then the wide frame (transition 1099:34869). */
 const WINDOW = { w: 324, h: 276 };
@@ -195,6 +196,8 @@ export default function Amenities({ id, content }: { id: string; content: Proper
                 key={a.lead + a.rest}
                 className={`amenities__photo${i === active ? ' is-active' : ''}`}
                 src={a.image}
+                srcSet={srcSetFor(a.image)}
+                sizes="100vw"
                 alt=""
                 style={cropStyle(a)}
               />
@@ -208,7 +211,7 @@ export default function Amenities({ id, content }: { id: string; content: Proper
               <div className="amenities__track">
                 {items.map((a) => (
                   <div key={a.lead + a.rest} className="amenities__card">
-                    <img loading="lazy" decoding="async" src={a.image} alt="" />
+                    <img loading="lazy" decoding="async" src={a.image} srcSet={srcSetFor(a.image)} sizes="(max-width: 700px) 100vw, 50vw" alt="" />
                   </div>
                 ))}
               </div>

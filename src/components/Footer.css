@@ -163,9 +163,23 @@
 }
 
 /* One line on larger screens, separated by bars */
-.footer__legal span + span::before {
+.footer__legal > * + *::before {
   content: '|';
   margin: 0 14px;
+}
+
+.footer__legal a {
+  color: inherit;
+}
+
+.footer__legal a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A property that hasn't opened yet: its year, quietly */
+.footer__soon {
+  opacity: 0.6;
 }
 
 @media (max-width: 900px) {
@@ -230,7 +244,7 @@
     font-size: 16px;
   }
 
-  .footer__legal span + span::before {
+  .footer__legal > * + *::before {
     content: none;
   }
 }

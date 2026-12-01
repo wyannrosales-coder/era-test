@@ -114,6 +114,16 @@
   transition: border-color 300ms var(--ease-in-out);
 }
 
+/* See all photos is a button (it opens the viewer): looks the same as the links */
+button.property-hero__media-link {
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .property-hero__media-link:hover {
   border-bottom-color: var(--white);
 }

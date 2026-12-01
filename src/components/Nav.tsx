@@ -8,6 +8,7 @@ import logoDark from '../assets/nav-logo-compact.svg';
 import MegaMenu from './MegaMenu';
 import LanguageSelect from './LanguageSelect';
 import { openLogin, useSession } from '../lib/auth';
+import { tourLink } from '../lib/tour';
 import HamburgerMenu from './HamburgerMenu';
 import ContactMenu from './ContactMenu';
 import { NAV_VARIANT } from '../lib/navVariant';
@@ -30,13 +31,13 @@ const PRIMARY_LINKS: { label: string; menu?: MenuKey; href?: string; caret?: boo
   ...(NAV_VARIANT === 'b'
     ? [
         { label: 'Locations', menu: 'locations' as MenuKey },
-        { label: 'Life @ epiisod', menu: 'life' as MenuKey },
+        { label: 'Life @ EPIISOD', menu: 'life' as MenuKey },
         { label: 'Contact us', menu: 'contact' as MenuKey, href: '/contact' },
         { label: 'Promos', href: '/promotions' },
         { label: 'About us', href: '/about' },
       ]
     : [
-        { label: 'Life @ epiisod', menu: 'life' as MenuKey },
+        { label: 'Life @ EPIISOD', menu: 'life' as MenuKey },
         { label: 'Locations', menu: 'locations' as MenuKey },
         { label: 'Contact us', menu: 'contact' as MenuKey, href: '/contact' },
       ]),
@@ -118,6 +119,28 @@ function Icon({ light, dark, size }: { light: string; dark: string; size: number
  * `tone="cream"` as a cream bar with chocolate type (Figma 735:13845, About us).
  */
 /** Moves keyboard focus (and the view) to the page's main content. */
+/**
+ * Listens to scrolling, running `fn` at most once per frame (scroll events can fire several times a
+ * frame, and each run measures the page). Returns the unsubscribe.
+ */
+function onScrollFrame(fn: () => void) {
+  let raf = 0;
+  const handler = () => {
+    if (!raf)
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        fn();
+      });
+  };
+  window.addEventListener('scroll', handler, { passive: true });
+  return () => {
+    window.removeEventListener('scroll', handler);
+    cancelAnimationFrame(raf);
+  };
+}
+
+const PHONE = typeof window !== 'undefined' ? window.matchMedia('(max-width: 700px)') : null;
+
 function skipToMain(e: { preventDefault(): void }) {
   const main = document.querySelector('main');
   if (!main) return;
@@ -185,9 +208,15 @@ export default function Nav({
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > SCROLLED_AFTER);
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    return onScrollFrame(update);
   }, []);
+
+  // Pages often pass these lists afresh on each render: follow their contents, not their identity
+  const barHiddenKey = (barHiddenIn ?? []).join('|');
+  const hiddenKey = (hiddenIn ?? []).join('|');
+  const subKey = (subLinks ?? []).map((l) => l.target ?? l.href).join('|');
+  const lists = useRef({ barHiddenIn, hiddenIn, subLinks });
+  lists.current = { barHiddenIn, hiddenIn, subLinks };
 
   // Hide the main bar while scrolling down — past `hideBarAfter` if given, otherwise once
   // the page has scrolled HIDE_AFTER px — and bring it back on the way up
@@ -201,7 +230,8 @@ export default function Nav({
       if (hideBarAfter && !section) return;
       const hideFrom = section ? pageTop(section) - header.offsetHeight : HIDE_AFTER;
       // Phones keep the sub-navigation on screen throughout, even over full-screen stages
-      const phone = window.matchMedia('(max-width: 700px)').matches;
+      const phone = !!PHONE?.matches;
+      const { hiddenIn, barHiddenIn } = lists.current;
       setHidden(
         !phone &&
         (hiddenIn ?? []).some((id) => {
@@ -225,9 +255,8 @@ export default function Nav({
       }
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, [hideBarAfter, barHiddenIn, hiddenIn]);
+    return onScrollFrame(update);
+  }, [hideBarAfter, barHiddenKey, hiddenKey]);
 
   // Publish how much of the nav is on screen (bar + sub-navigation, minus a hidden bar)
   // as --nav-offset, so sticky page content can sit just below it. Held while a menu is open.
@@ -259,8 +288,9 @@ export default function Nav({
 
   // The section under the nav is the sub-navigation's current link
   useEffect(() => {
-    if (!subLinks) return;
+    if (!subKey) return;
     const update = () => {
+      const { subLinks = [] } = lists.current;
       const below = (headerRef.current?.offsetHeight ?? 0) + 1;
       // The last section whose top has passed under the nav (so a gap between sections
       // keeps the one just left lit), none once it has scrolled wholly past
@@ -272,9 +302,8 @@ export default function Nav({
       setCurrentSub(current);
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, [subLinks]);
+    return onScrollFrame(update);
+  }, [subKey]);
 
   // Where the row scrolls sideways (tablets and phones), keep the current link in view
   useEffect(() => {
@@ -451,7 +480,7 @@ export default function Nav({
                 </a>
               )}
               {NAV_VARIANT === 'a' && <LanguageSelect onOpen={() => setOpenMenu(null)} />}
-              <a href="#" className="nav__cta">
+              <a {...tourLink()} className="nav__cta">
                 Book a tour
               </a>
               <ChatNavButton />

@@ -95,9 +95,9 @@ Your reservation is only confirmed once you have received and signed your tenanc
 
 ### 6. Can I view the accommodation before applying?
 
-As the property is not yet ready, we are unable to provide tours of the actual building. However, you are welcome to visit our show flat, where we can walk you through the layout, furnishings, and facilities to give you a clear idea of what to expect.
+Yes. You are welcome to visit EPIISOD Macquarie Park in person, or join a live video tour from home. On this website, choose "Book a tour" (at the top of any page) and the team will confirm a time.
 
-To schedule a showflat tour, please contact our team:
+You can also contact our team:
 
 - Email: empsydney@epiisod.com
 - Phone: +61 (0) 417 977 706
@@ -121,12 +121,7 @@ Yes! If you wish to live with friends in our shared apartments, please mention t
 
 ### 10. Can I have additional occupant staying with me throughout my lease?
 
-At EPIISOD Macquarie Park, we allow another occupant to stay with you for an additional $60 per week, depending on your selected room:
-
-- Empowered Studio
-- Premier Empowered Studio
-
-For more information, please contact our team at EPIISOD Macquarie Park:
+Our rooms are for one resident. A request for a second occupant is considered case by case, so please contact our team before you book:
 
 - Email: empsydney@epiisod.com
 - Phone: +61 (0) 417 977 706

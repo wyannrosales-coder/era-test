@@ -336,3 +336,9 @@ export const OFFERS: Offer[] = [
     ],
   },
 ];
+
+/** An offer's page, found by its title (e.g. a property's featured promotion), or all promotions. */
+export const offerHref = (title: string) => {
+  const offer = OFFERS.find((o) => o.title.trim().toLowerCase() === title.trim().toLowerCase());
+  return offer ? `/promotions/${offer.id}` : '/promotions';
+};

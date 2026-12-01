@@ -8,6 +8,7 @@ import RoomSearchBar from './rooms/RoomSearchBar';
 import { NO_FILTERS, type Filters } from './rooms/roomSearch';
 import './Hero.css';
 import { HIGH_PRIORITY } from '../lib/img';
+import { srcSetFor } from '../lib/srcset';
 
 /** Find a room, with the filters in its address. */
 export const findRoomHref = (f: Filters) => {
@@ -71,7 +72,7 @@ export default function Hero({
 
   return (
     <section ref={sectionRef} className="hero">
-      <img {...HIGH_PRIORITY} className="hero__image" src={image} alt="" />
+      <img {...HIGH_PRIORITY} className="hero__image" src={image} srcSet={srcSetFor(image)} sizes="100vw" alt="" />
       <div className="hero__overlay" aria-hidden />
       <div className="hero__shade" aria-hidden />
 

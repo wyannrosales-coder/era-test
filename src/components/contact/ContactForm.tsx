@@ -5,6 +5,7 @@ import caretDown from '../../assets/contact/caret-field.svg';
 import flagAu from '../../assets/contact/flag-au.png';
 import arrowRight from '../../assets/arrow-right-white.svg';
 import { PROPERTIES } from '../locationData';
+import { DIAL_CODES as DIAL_LIST, POLICY_LINKS } from '../../lib/siteLinks';
 import './ContactForm.css';
 import Select from '../ui/Select';
 import DateField from '../ui/DateField';
@@ -12,11 +13,20 @@ import DateField from '../ui/DateField';
 const PROPERTY_OPTIONS = ['General Inquiry', ...PROPERTIES.map((p) => p.name)];
 const ROLES = ['Student', 'Parent / Guardian', 'Agent', 'Other'];
 const ROOM_TYPES = ['Studio', 'Shared Apartment', 'No preference'];
-const ENQUIRY_TYPES = ['Book a tour', 'Room availability', 'General enquiry', 'Other'];
-const DIAL_CODES = [
-  { country: 'Australia', code: '+61', flag: flagAu },
-  { country: 'United Kingdom', code: '+44', flag: null },
-];
+const ENQUIRY_TYPES = ['Book a tour', 'Room availability', 'Register interest', 'General enquiry', 'Other'];
+const DIAL_CODES = DIAL_LIST.map((d) => ({ ...d, flag: d.country === 'Australia' ? flagAu : null }));
+
+/**
+ * What the link asked for: ?property=<id> (e.g. from Find a room) picks the property, and
+ * ?enquiry=tour the enquiry type; a property that hasn't opened yet defaults to registering interest.
+ */
+function fromLink() {
+  const q = new URLSearchParams(window.location.search);
+  const place = PROPERTIES.find((p) => p.id === q.get('property'));
+  const enquiry =
+    q.get('enquiry') === 'tour' ? 'Book a tour' : place?.comingSoon ? 'Register interest' : ENQUIRY_TYPES[0];
+  return { property: place?.name ?? PROPERTY_OPTIONS[0], enquiry };
+}
 
 function Field({ label, required, children }: { label: string; required?: boolean; children: ReactNode }) {
   return (
@@ -43,24 +53,24 @@ const COPY: Record<Variant, { eyebrow: string; title: ReactNode; lede: ReactNode
     ),
     lede: (
       <p>
-        Whether you have a question or simply want to learn more, we’re here — with thoughtful
-        support and a team that responds with clarity, care, and intention.
+        Have a question, or want to see a room? Send us a message and our team will reply within
+        one business day.
       </p>
     ),
-    submit: 'Submit',
+    submit: 'Send enquiry',
   },
   waitlist: {
     eyebrow: 'Join the waitlist',
     title: (
       <>
-        Missed out on your <br />
-        <em>preferred room</em>?
+        Be the first <br />
+        <em>to know</em>
       </>
     ),
     lede: (
       <>
-        <p>Don’t worry! Join our waitlist to be the first to know when a spot opens up.</p>
-        <p>Fill out the form, and we’ll notify you when a matching room becomes available</p>
+        <p>Is your preferred room taken, or has the property not opened yet?</p>
+        <p>Join the waitlist and we’ll email you as soon as a matching room is available.</p>
       </>
     ),
     submit: 'Join the waitlist',
@@ -80,6 +90,7 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
   const sectionRef = useRef<HTMLElement>(null);
   const thanksRef = useRef<HTMLParagraphElement>(null);
   const [dial, setDial] = useState(DIAL_CODES[0]);
+  const [initial] = useState(fromLink);
   const [submitted, setSubmitted] = useState(false);
   // Held until the form has moved well up the screen, so Submit isn't dimmed as you reach it
   useExitParallax(sectionRef, { late: true });
@@ -112,7 +123,7 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
             <div className="contact-form__property">
               <Field label="Property inquiring for">
                 <span className="contact-field__box contact-field__box--strong">
-                  <Select name="property" defaultValue={PROPERTY_OPTIONS[0]}>
+                  <Select name="property" defaultValue={initial.property}>
                     {PROPERTY_OPTIONS.map((p) => (
                       <option key={p}>{p}</option>
                     ))}
@@ -157,11 +168,11 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
                     <Select
                       bare
                       aria-label="Country calling code"
-                      value={dial.code}
-                      onChange={(e) => setDial(DIAL_CODES.find((d) => d.code === e.target.value) ?? DIAL_CODES[0])}
+                      value={dial.country}
+                      onChange={(e) => setDial(DIAL_CODES.find((d) => d.country === e.target.value) ?? DIAL_CODES[0])}
                     >
                       {DIAL_CODES.map((d) => (
-                        <option key={d.code} value={d.code}>
+                        <option key={d.country} value={d.country}>
                           {d.country} ({d.code})
                         </option>
                       ))}
@@ -220,7 +231,7 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
                 </Field>
                 <Field label="Enquiry Type" required>
                   <span className="contact-field__box">
-                    <Select name="enquiry" defaultValue={ENQUIRY_TYPES[0]} required>
+                    <Select name="enquiry" defaultValue={initial.enquiry} required>
                       {ENQUIRY_TYPES.map((t) => (
                         <option key={t}>{t}</option>
                       ))}
@@ -230,6 +241,12 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
                 </Field>
               </div>
             )}
+
+            <Field label="WeChat ID (optional)">
+              <span className="contact-field__box">
+                <input type="text" name="wechat" placeholder="If you’d like us to reach you on WeChat" autoComplete="off" />
+              </span>
+            </Field>
 
             <Field label="Message">
               <span className="contact-field__box contact-field__box--message">
@@ -258,7 +275,11 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
                 <label className="type-body-s contact-check">
                   <input type="checkbox" name="privacy" required />
                   <span>
-                    I have read, understood, and agree to the EPIISOD <a href="#">Privacy Policy</a>,
+                    I have read, understood, and agree to the EPIISOD{' '}
+                    <a href={POLICY_LINKS.privacy} target="_blank" rel="noopener noreferrer">
+                      Privacy Policy
+                    </a>
+                    ,
                     and consent to the collection and use of my personal information in accordance
                     with it.<span className="contact-form__required">*</span>
                   </span>
@@ -272,11 +293,11 @@ export default function ContactForm({ variant = 'contact' }: { variant?: Variant
               <span>
                 {waitlist ? (
                   <>
-                    You’re on the <em>list</em>. We’ll let you know when a room opens up.
+                    You’re on the <em>list</em>. We’ll email you when a matching room is available.
                   </>
                 ) : (
                   <>
-                    Thank <em>you</em>. We’ll be in touch soon.
+                    Thank <em>you</em>. We’ll reply within one business day.
                   </>
                 )}
               </span>

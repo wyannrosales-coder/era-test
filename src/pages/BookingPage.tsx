@@ -283,7 +283,7 @@ export default function BookingPage() {
                     </fieldset>
                   </div>
                   <div className="book-consents">
-                    <label className={tried && !agree.privacy ? 'has-error' : ''}><input type="checkbox" checked={agree.privacy} onChange={(e) => setAgree((a) => ({ ...a, privacy: e.target.checked }))} /> I have read, understood and agree to the <a href="/privacy">Privacy Policy</a> of EPIISOD</label>
+                    <label className={tried && !agree.privacy ? 'has-error' : ''}><input type="checkbox" checked={agree.privacy} onChange={(e) => setAgree((a) => ({ ...a, privacy: e.target.checked }))} /> I have read, understood and agree to the <a href="https://epiisod.com/en-au/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> of EPIISOD</label>
                     <label><input type="checkbox" checked={agree.offers} onChange={(e) => setAgree((a) => ({ ...a, offers: e.target.checked }))} /> Yes, I’d like to receive the latest offers from EPIISOD</label>
                     <label className={tried && !agree.allocation ? 'has-error' : ''}><input type="checkbox" checked={agree.allocation} onChange={(e) => setAgree((a) => ({ ...a, allocation: e.target.checked }))} /> I acknowledge that final room allocations are subject to EPIISOD’s discretion and may be adjusted if necessary. Any changes will take my preferences into account, and a similar room will be assigned whenever possible.</label>
                   </div>

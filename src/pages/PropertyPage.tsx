@@ -26,11 +26,11 @@ const SECTIONS = {
 
 const SUB_LINKS: SubLink[] = [
   { label: 'Amenities', target: SECTIONS.amenities },
-  { label: 'Room', target: SECTIONS.rooms },
+  { label: 'Rooms', target: SECTIONS.rooms },
   { label: 'Location', target: SECTIONS.location },
   { label: 'Promotions', target: SECTIONS.promotions },
   { label: 'FAQs', target: SECTIONS.faqs },
-  { label: 'Join the wait list', target: SECTIONS.waitlist },
+  { label: 'Join the waitlist', target: SECTIONS.waitlist },
 ];
 
 /**

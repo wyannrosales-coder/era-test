@@ -3,6 +3,8 @@ import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { initSmoothScroll } from './lib/smoothScroll';
 import AuthHost from './components/auth/AuthHost';
+import TourHost from './components/tour/TourHost';
+import App from './App';
 import './styles/global.css';
 import './styles/lux.css';
 import './styles/theme.css';
@@ -17,13 +19,10 @@ import './lib/prototypeSettings';
  * names, and loading them together would let v2 tweaks leak into v1.
  */
 const path = window.location.pathname.replace(/\/+$/, '');
-// Separate statements (not a ternary): Vite then gives each import its own preload list.
-let loadPage: Promise<{ default: ComponentType }>;
-if (path === '/v2' || path.startsWith('/v2/')) {
-  loadPage = import('./v2/App');
-} else {
-  loadPage = import('./App');
-}
+// Version 1's router is part of this file (it's small), so the page's own code starts loading one
+// step sooner; version 2 still loads on its own
+const isV2 = path === '/v2' || path.startsWith('/v2/');
+const loadPage: Promise<{ default: ComponentType }> = isV2 ? import('./v2/App') : Promise.resolve({ default: App });
 
 initSmoothScroll();
 
@@ -56,6 +55,7 @@ createRoot(pillRoot).render(
   <>
     <LateChat />
     <AuthHost />
+    <TourHost />
   </>,
 );
 

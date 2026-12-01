@@ -3,6 +3,7 @@ import { MegaMenuPanel } from './MegaMenu';
 import { LOCATIONS_MENU_VARIANT, type NavVariant } from '../lib/navVariant';
 import arrowRight from '../assets/menu-arrow-right.svg';
 import './LocationsMenu.css';
+import { srcSetFor } from '../lib/srcset';
 
 type LocationsMenuProps = {
   id: string;
@@ -72,7 +73,7 @@ function PropertyCard({ property, onNavigate }: { property: Property; onNavigate
   const body = (
     <>
       <span className="locations-card__photo">
-        <img src={property.listingImage ?? property.image} alt="" loading="lazy" decoding="async" />
+        <img src={property.listingImage ?? property.image} srcSet={srcSetFor(property.listingImage ?? property.image)} sizes="360px" alt="" loading="lazy" decoding="async" />
       </span>
       <span className="locations-card__text">
         <span className="locations-card__name">{shortName}</span>

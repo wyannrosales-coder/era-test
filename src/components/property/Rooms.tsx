@@ -129,7 +129,7 @@ function RoomCard({
             <span className="room-card__amount">
               {currency} {room.weekly}
             </span>
-            <span className="room-card__unit">wk / person</span>
+            <span className="room-card__unit">/ week</span>
           </p>
         ) : (
           <p className="room-card__price room-card__price--soon">Pricing coming soon</p>

@@ -112,7 +112,7 @@ function AuthModal({ req, onClose }: { req: LoginRequest; onClose: () => void })
             <label className={`auth__check auth__check--agree${tried && !agree ? ' has-error' : ''}`}>
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
               <span>
-                I have read, understood and agree to the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> of EPIISOD
+                I have read, understood and agree to the <a href="https://epiisod.com/en-au/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> of EPIISOD
               </span>
             </label>
             {tried && !agree && <span className="auth__error">Please agree to continue</span>}

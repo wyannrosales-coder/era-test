@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
 import { PROPERTIES, REGIONS } from './locationData';
 import type { Region } from './locationData';
 import { setScrollLocked } from '../lib/smoothScroll';
+import { tourLink } from '../lib/tour';
 import logo from '../assets/nav-logo-compact.svg';
 import closeIcon from '../assets/menu/close.svg';
 import caretRight from '../assets/menu/caret-right.svg';
@@ -23,8 +24,8 @@ const GROUPS: Record<'life' | 'contact' | 'blog', Link[]> = {
     { label: 'Promotions', href: '/promotions' },
   ],
   contact: [
-    { label: 'Contact Us', href: '/contact' },
-    { label: 'Join Waitlist', href: '/join-the-waitlist' },
+    { label: 'Contact us', href: '/contact' },
+    { label: 'Join the waitlist', href: '/join-the-waitlist' },
     { label: 'FAQs', href: '/faqs' },
   ],
   blog: [
@@ -257,10 +258,10 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                 <ul className="menu-panel__items">
                   {pageRow('life', 'Life @ EPIISOD', 'Why us, the experience, promotions', 0)}
                   {pageRow('locations', 'Locations', 'Find your EPIISOD', 1)}
-                  {pageRow('contact', 'Contact', 'Get in touch, join the waitlist, FAQs', 2)}
+                  {pageRow('contact', 'Contact us', 'Get in touch, join the waitlist, FAQs', 2)}
                   <li style={at(3)}>
                     <a href="/about" className="menu-panel__item" onClick={onClose}>
-                      <Row label="About" hint="Our story" />
+                      <Row label="About us" hint="Our story" />
                       <img className="menu-panel__caret" src={caretRight} width={16} height={16} alt="" />
                     </a>
                   </li>
@@ -276,7 +277,7 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
               <a href="/find-a-room" className="menu-panel__cta menu-panel__cta--ghost" onClick={onClose}>
                 Find a room
               </a>
-              <a href="#" className="menu-panel__cta" onClick={onClose}>
+              <a {...tourLink(undefined, onClose)} className="menu-panel__cta">
                 Book a tour
               </a>
             </div>
@@ -302,7 +303,7 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
           </>,
         )}
 
-        {linkPage('contact', 'Contact')}
+        {linkPage('contact', 'Contact us')}
         {linkPage('blog', 'Blog')}
       </div>
     </div>

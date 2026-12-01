@@ -10,9 +10,7 @@ import { scrollToY } from '../lib/smoothScroll';
 import { POSTS, postMeta } from '../components/blog/blogData';
 import type { Audience, BlogPost } from '../components/blog/blogData';
 import linkIcon from '../assets/blog/share-link.svg';
-import tiktok from '../assets/blog/share-tiktok.svg';
 import facebook from '../assets/blog/share-facebook.svg';
-import instagram from '../assets/blog/share-instagram.svg';
 import dropdownIcon from '../assets/blog/section-dropdown.svg';
 import shareIcon from '../assets/blog/share-network.svg';
 import '../components/blog/Blog.css';
@@ -97,11 +95,6 @@ export default function BlogPostPage({ post, audience }: { post: BlogPost; audie
           </button>
         </li>
         <li>
-          <a href="#" aria-label="TikTok">
-            <img loading="lazy" decoding="async" src={tiktok} width={24} height={24} alt="" />
-          </a>
-        </li>
-        <li>
           <a
             href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`}
             target="_blank"
@@ -109,11 +102,6 @@ export default function BlogPostPage({ post, audience }: { post: BlogPost; audie
             aria-label="Share on Facebook"
           >
             <img loading="lazy" decoding="async" src={facebook} width={24} height={24} alt="" />
-          </a>
-        </li>
-        <li>
-          <a href="#" aria-label="Instagram">
-            <img loading="lazy" decoding="async" src={instagram} width={24} height={24} alt="" />
           </a>
         </li>
       </ul>

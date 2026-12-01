@@ -9,8 +9,8 @@ type ContactMenuProps = {
 
 /** Pages not built yet link to '#'. */
 const LINKS = [
-  { title: 'Contact Us', description: 'Get in touch with us, we’re here to help', href: '/contact' },
-  { title: 'Join the Waitlist', description: 'Sign up to get notified when rooms open', href: '/join-the-waitlist' },
+  { title: 'Contact us', description: 'Get in touch with us, we’re here to help', href: '/contact' },
+  { title: 'Join the waitlist', description: 'Sign up to get notified when rooms open', href: '/join-the-waitlist' },
   { title: 'FAQs', description: 'Everything you need to know before moving in', href: '/faqs' },
 ];
 

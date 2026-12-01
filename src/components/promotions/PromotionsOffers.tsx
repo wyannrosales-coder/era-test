@@ -1,3 +1,4 @@
+import { offerHref } from './promotionsData';
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../../lib/smoothScroll';
 import { useExitParallax } from '../../lib/useExitParallax';
@@ -47,7 +48,7 @@ export default function PromotionsOffers() {
               <p className="type-body-m promo-banner__body">{promotion.text}</p>
             </div>
             <div className="promo-banner__actions">
-              <a href="#" className="promo-banner__button">
+              <a href={offerHref(promotion.title)} className="promo-banner__button">
                 Learn more
               </a>
               <a

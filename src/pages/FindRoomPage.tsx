@@ -77,7 +77,7 @@ function Card({ result, term, index }: { result: Result; term: string; index: nu
               {room.currency}
               {weekly}
             </span>
-            <span className="find-card__unit">/ wk{room.type === 'Shared' ? ' / person' : ''}</span>
+            <span className="find-card__unit">/ week{room.type === 'Shared' ? ' per person' : ''}</span>
           </span>
         ) : (
           <span className="find-card__enquire">Enquire for pricing</span>
@@ -101,10 +101,12 @@ export default function FindRoomPage() {
   const [sheet, setSheet] = useState(false);
   const filtersOn = Object.values(applied).filter(Boolean).length;
   const results = useMemo(() => searchRooms(ALL_ROOMS, applied), [applied]);
-  const lowest = results.reduce<number | undefined>(
-    (min, { weekly }) => (weekly === undefined ? min : min === undefined ? weekly : Math.min(min, weekly)),
+  // The lowest price among the results, in its own currency (rooms in London are in £)
+  const cheapest = results.reduce<(typeof results)[number] | undefined>(
+    (min, r) => (r.weekly === undefined ? min : min?.weekly === undefined || r.weekly < min.weekly ? r : min),
     undefined,
   );
+  const lowest = cheapest?.weekly;
 
   const run = (f: Filters) => {
     setApplied(f);
@@ -172,7 +174,7 @@ export default function FindRoomPage() {
         <section className="find-page__body" aria-label="Rooms">
           <p className="find-page__count" aria-live="polite">
             {results.length} {results.length === 1 ? 'room matches' : 'rooms match'}
-            {lowest !== undefined && <> · from AU${lowest} / wk</>}
+            {lowest !== undefined && <> · from {cheapest!.room.currency}{lowest} / week</>}
           </p>
 
           {results.length ? (

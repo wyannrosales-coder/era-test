@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import VLine from './VLine';
 import { useExitParallax } from '../lib/useExitParallax';
 import ctaLine from '../assets/cta-line.svg';
@@ -19,11 +19,21 @@ export default function StayConnected({
   id,
   exitParallax = false,
   fromWhite = false,
+  title,
+  lede,
+  submitLabel = 'Subscribe',
+  thanks,
 }: {
   id?: string;
   exitParallax?: boolean;
   /** Fade in from white rather than starting on cream, for when a white section precedes it. */
   fromWhite?: boolean;
+  /** In place of "Stay connected to the story" (e.g. registering interest in a property). */
+  title?: ReactNode;
+  lede?: ReactNode;
+  submitLabel?: string;
+  /** The line after submitting, in place of "Thank you." */
+  thanks?: ReactNode;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -53,8 +63,13 @@ export default function StayConnected({
       <div className="stay-connected__content" data-exit-content>
         <VLine src={ctaLine} length={100} />
         <h2 className="display-title stay-connected__title">
-          Stay <em className="medium">connected</em> to the story
+          {title ?? (
+            <>
+              Stay <em className="medium">connected</em> to the story
+            </>
+          )}
         </h2>
+        {lede && <div className="type-body-l stay-connected__lede">{lede}</div>}
 
         <form className={`stay-connected__form${submitted ? ' is-submitted' : ''}`} onSubmit={onSubmit}>
           <label className="stay-connected__field">
@@ -86,12 +101,16 @@ export default function StayConnected({
           {submitted ? (
             <p ref={thanksRef} className="stay-connected__thanks" role="status" tabIndex={-1}>
               <span>
-                Thank <em>you</em>.
+                {thanks ?? (
+                  <>
+                    Thank <em>you</em>.
+                  </>
+                )}
               </span>
             </p>
           ) : (
             <button type="submit" className={`stay-connected__submit${ready ? ' is-ready' : ''}`}>
-              <span>Submit</span>
+              <span>{submitLabel}</span>
               <span className="stay-connected__arrow">
                 <img loading="lazy" decoding="async" className="stay-connected__arrow-default" src={arrowRight} width={24} height={24} alt="" />
                 <img loading="lazy" decoding="async" className="stay-connected__arrow-ready" src={arrowRightWhite} width={24} height={24} alt="" />

@@ -32,7 +32,7 @@
   outline-offset: 6px;
 }
 
-/* A property still to come: the photo is quiet, a small label in the corner, no link */
+/* A property still to come: the photo is quiet, a small label in the corner, a quieter link */
 .location-card--soon .location-card__image {
   background: var(--royal-chocolate-700);
 }
@@ -79,14 +79,12 @@
   margin: 0;
 }
 
-.location-card__link,
-.location-card__soon {
+.location-card__link {
   margin: auto 0 0;
   padding-top: 8px;
 }
 
-.location-card__link,
-.location-card__soon {
+.location-card__link {
   font-weight: 700;
   font-size: 14px;
   line-height: 20px;
@@ -109,8 +107,10 @@
   transform: translateX(4px);
 }
 
-.location-card__soon {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.location-card__link--soon {
   color: var(--text-soft);
+}
+
+.location-card--soon:hover .location-card__link--soon {
+  color: var(--accent-text);
 }
