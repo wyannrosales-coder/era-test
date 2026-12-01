@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
 import { PROPERTIES, REGIONS } from './locationData';
+import type { Region } from './locationData';
 import { setScrollLocked } from '../lib/smoothScroll';
 import logo from '../assets/nav-logo-compact.svg';
 import closeIcon from '../assets/menu/close.svg';
 import caretRight from '../assets/menu/caret-right.svg';
+import caretDown from '../assets/menu/caret-down.svg';
 import caretLeft from '../assets/menu/caret-left.svg';
 import SettingsButton from './SettingsModal';
 import { LanguageRow } from './LanguageSelect';
-import ExperienceGate from './ExperienceGate';
 import './HamburgerMenu.css';
 
 type Link = { label: string; href: string };
@@ -18,6 +19,7 @@ const GROUPS: Record<'life' | 'contact' | 'blog', Link[]> = {
   /** The desktop bar's Life @ EPIISOD menu (Figma 539:20915) */
   life: [
     { label: 'Why EPIISOD', href: '/why-epiisod' },
+    { label: 'Experience', href: '/experience' },
     { label: 'Promotions', href: '/promotions' },
   ],
   contact: [
@@ -71,6 +73,51 @@ function Row({ label, hint }: { label: string; hint: string }) {
       <span className="menu-panel__label">{label}</span>
       <span className="menu-panel__hint">{hint}</span>
     </span>
+  );
+}
+
+/** A country in the Locations page: opens to its cities, each with its open properties. */
+function Country({ region, startOpen, onNavigate }: { region: Region; startOpen: boolean; onNavigate: () => void }) {
+  const [expanded, setExpanded] = useState(startOpen);
+  const id = useId();
+  // Only properties that are open and have a page, as in the desktop menu
+  const cities = region.cities
+    .map((city) => ({ city, places: PROPERTIES.filter((p) => !p.comingSoon && p.href && p.city === city) }))
+    .filter((c) => c.places.length);
+  const count = cities.reduce((n, c) => n + c.places.length, 0);
+  if (!count) return null;
+  return (
+    <section className={`menu-panel__country${expanded ? ' is-expanded' : ''}`}>
+      <button type="button" className="menu-panel__country-head" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded((e) => !e)}>
+        <span className="menu-panel__country-title">{region.name}</span>
+        <span className="menu-panel__country-count">
+          {count} {count === 1 ? 'property' : 'properties'}
+        </span>
+        <img className="menu-panel__country-caret" src={caretDown} width={16} height={16} alt="" />
+      </button>
+      <div id={id} className="menu-panel__country-body">
+        <div className="menu-panel__country-clip">
+          {cities.map(({ city, places }) => (
+            <div key={city} className="menu-panel__city">
+              <p className="menu-panel__city-name">{city}</p>
+              <ul className="menu-panel__places">
+                {places.map((p) => (
+                  <li key={p.id} className="menu-panel__place">
+                    <img className="menu-panel__place-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
+                    {/* The whole row is this link (see the CSS) */}
+                    <a href={p.href} className="menu-panel__place-link" tabIndex={expanded ? undefined : -1} onClick={onNavigate}>
+                      <span className="menu-panel__place-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
+                      <span className="menu-panel__place-cta">View property</span>
+                    </a>
+                    <img className="menu-panel__place-arrow" src={caretRight} width={16} height={16} alt="" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -142,6 +189,9 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
     </div>
   );
 
+  // Properties that have an experience page
+  const experiences = PROPERTIES.filter((p) => !p.comingSoon && p.experienceHref);
+
   /** A page of links: a big title and one large row per link. */
   const linkPage = (key: Exclude<PageKey, 'locations'>, title: string) =>
     panel(
@@ -158,11 +208,22 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                   {l.label}
                   <img src={caretRight} width={16} height={16} alt="" />
                 </a>
+                {/* Each property's own experience page, as tags under Experience */}
+                {key === 'life' && l.label === 'Experience' && experiences.length > 0 && (
+                  <ul className="menu-panel__tags" aria-label="Enter a property's experience">
+                    {experiences.map((p) => (
+                      <li key={p.id}>
+                        <a href={p.experienceHref} className="menu-panel__tag" onClick={onClose}>
+                          {p.name.replace(/^EPIISOD\s+/, '')}
+                          <img src={caretRight} width={12} height={12} alt="" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
-          {/* The experience pages are brochure showpieces: a quiet word at the foot, then a card to confirm */}
-          {key === 'life' && <ExperienceGate placement="phone" onNavigate={onClose} />}
         </div>
       </>,
     );
@@ -231,30 +292,11 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
             <div className="menu-panel__scroll">
               <BackButton onBack={() => show(null)} />
               <h2 className="menu-panel__heading">Locations</h2>
+              {/* One section per country, each opening to its cities and their properties */}
               <div className="menu-panel__countries">
-                {REGIONS.map((region) => {
-                  // Only properties that are open and have a page, as in the desktop menu
-                  const here = PROPERTIES.filter((p) => !p.comingSoon && p.href && region.cities.includes(p.city));
-                  if (!here.length) return null;
-                  return (
-                    <section key={region.id} className="menu-panel__country">
-                      <p className="menu-panel__country-name">{region.name}</p>
-                      <ul className="menu-panel__places">
-                        {here.map((p) => (
-                          <li key={p.id} className="menu-panel__place">
-                            <img className="menu-panel__place-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
-                            {/* The whole row is this link (see the CSS) */}
-                            <a href={p.href} className="menu-panel__place-link" onClick={onClose}>
-                              <span className="menu-panel__place-city">{p.city}</span>
-                              <span className="menu-panel__place-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
-                            </a>
-                            <img className="menu-panel__place-arrow" src={caretRight} width={16} height={16} alt="" />
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  );
-                })}
+                {REGIONS.map((region, i) => (
+                  <Country key={region.id} region={region} startOpen={i === 0} onNavigate={onClose} />
+                ))}
               </div>
             </div>
           </>,

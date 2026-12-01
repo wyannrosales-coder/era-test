@@ -348,10 +348,72 @@
   gap: 32px;
 }
 
-.menu-panel__country-name {
-  margin: 0 0 14px;
-  font-weight: 500;
+/* A country opens in place to its cities */
+.menu-panel__country-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-edge);
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.menu-panel__country-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.menu-panel__country-count {
+  flex: 1;
   font-size: 13px;
+  color: var(--text-soft);
+}
+
+.menu-panel__country-caret {
+  align-self: center;
+  flex: none;
+  transition: transform 250ms var(--ease-in-out);
+}
+
+.menu-panel__country.is-expanded .menu-panel__country-caret {
+  transform: rotate(180deg);
+}
+
+.menu-panel__country-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms var(--ease-in-out);
+}
+
+.menu-panel__country.is-expanded .menu-panel__country-body {
+  grid-template-rows: 1fr;
+}
+
+.menu-panel__country-clip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.menu-panel__country.is-expanded .menu-panel__country-clip {
+  padding-top: 8px;
+}
+
+.menu-panel__city-name {
+  margin: 14px 0 2px;
+  font-weight: 500;
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-text);
@@ -396,11 +458,11 @@
 /* The name is the row's link, stretched over the whole row; the tag sits above it */
 .menu-panel__place-link {
   grid-column: 2;
-  grid-row: 1;
-  align-self: end;
+  grid-row: 1 / span 2;
+  align-self: center;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   color: var(--text-strong);
 }
 
@@ -408,13 +470,6 @@
   content: '';
   position: absolute;
   inset: 0;
-}
-
-.menu-panel__place-city {
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-soft);
 }
 
 .menu-panel__place-name {
@@ -428,36 +483,17 @@
   color: var(--accent-text);
 }
 
+.menu-panel__place-cta {
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+
 .menu-panel__place-arrow {
   grid-column: 3;
   grid-row: 1 / span 2;
-}
-
-/* The experience tag, under the name; its own tap target, above the row's link */
-.menu-panel__tag--place {
-  grid-column: 2;
-  grid-row: 2;
-  position: relative;
-  z-index: 1;
-  justify-self: start;
-  min-height: 32px;
-  padding: 0 12px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-}
-
-.menu-panel__tag--place::before {
-  content: '';
-  width: 0;
-  height: 0;
-  border-block: 3.5px solid transparent;
-  border-left: 6px solid currentColor;
-}
-
-/* A row with no tag: the name sits in the middle */
-.menu-panel__place:not(:has(.menu-panel__tag--place)) .menu-panel__place-link {
-  grid-row: 1 / span 2;
-  align-self: center;
 }
 
 .menu-panel :focus-visible {
