@@ -28,10 +28,11 @@
   var vw = 0, vh = 0, len = 0, raf = 0, playing = false, theme = '';
   var anim = { v: 0, last: 0, on: false }, animRaf = 0, lastW = 0, primed = false;
   if (TOUCH) sec.classList.add('ep-rv--touch');
+  // one step a frame: update() → follow() books the next step while the glide is still moving (booking it here as
+  // well queued two steps per step, which doubled every frame into tens of thousands and froze the page)
   function animStep() {
     animRaf = 0;
     update();
-    if (anim.on) animRaf = requestAnimationFrame(animStep);
   }
   function follow(target) {                                   // glide towards the scroll position: smooth, never instant
     // real elapsed time since the last call (update() can run more than once in a frame: a repeat in the same instant adds nothing)
