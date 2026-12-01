@@ -360,44 +360,54 @@
 .menu-panel__places {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* A plain row: a small photo, the place, an arrow; thin lines between rows */
 .menu-panel__place {
-  border: 1px solid var(--line-edge);
-  border-radius: var(--r-card);
-  background: var(--surface-white);
-  overflow: hidden;
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 6px;
+  min-height: 92px;
+  padding: 14px 0;
 }
 
-/* A small photo on the left, the name on the right */
-.menu-panel__place-link {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 10px 14px 10px 10px;
-  color: var(--text-strong);
+/* A plain row: thin lines between rows */
+.menu-panel__place + .menu-panel__place {
+  border-top: 1px solid var(--line-edge);
 }
 
 .menu-panel__place-photo {
-  flex: none;
+  grid-column: 1;
+  grid-row: 1 / span 2;
   display: block;
-  width: 84px;
+  width: 76px;
   height: 64px;
   border-radius: var(--r-media);
   object-fit: cover;
   background: var(--surface-2);
 }
 
-.menu-panel__place-text {
-  flex: 1;
-  min-width: 0;
+/* The name is the row's link, stretched over the whole row; the tag sits above it */
+.menu-panel__place-link {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  color: var(--text-strong);
+}
+
+.menu-panel__place-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .menu-panel__place-city {
@@ -409,43 +419,45 @@
 
 .menu-panel__place-name {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
-.menu-panel__place-arrow {
-  flex: none;
-}
-
-/* A property's experience page: its own full-width row under the property, so it reads as a second
-   place to go and is easy to tap */
-.menu-panel__experience {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px 0 104px;
-  border-top: 1px solid var(--line-edge);
-  background: var(--surface-2);
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.menu-panel__place:hover .menu-panel__place-name {
   color: var(--accent-text);
 }
 
-.menu-panel__experience::before {
-  content: '';
-  position: absolute;
-  display: none;
+.menu-panel__place-arrow {
+  grid-column: 3;
+  grid-row: 1 / span 2;
 }
 
-.menu-panel__experience::after {
-  content: '→';
-  font-size: 14px;
-  letter-spacing: 0;
+/* The experience tag, under the name; its own tap target, above the row's link */
+.menu-panel__tag--place {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.menu-panel__tag--place::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-block: 3.5px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+/* A row with no tag: the name sits in the middle */
+.menu-panel__place:not(:has(.menu-panel__tag--place)) .menu-panel__place-link {
+  grid-row: 1 / span 2;
+  align-self: center;
 }
 
 .menu-panel :focus-visible {

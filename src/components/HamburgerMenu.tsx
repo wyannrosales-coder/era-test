@@ -256,17 +256,16 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                       <ul className="menu-panel__places">
                         {here.map((p) => (
                           <li key={p.id} className="menu-panel__place">
+                            <img className="menu-panel__place-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
+                            {/* The whole row is this link (see the CSS); the experience tag below stays its own link */}
                             <a href={p.href} className="menu-panel__place-link" onClick={onClose}>
-                              <img className="menu-panel__place-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
-                              <span className="menu-panel__place-text">
-                                <span className="menu-panel__place-city">{p.city}</span>
-                                <span className="menu-panel__place-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
-                              </span>
-                              <img className="menu-panel__place-arrow" src={caretRight} width={16} height={16} alt="" />
+                              <span className="menu-panel__place-city">{p.city}</span>
+                              <span className="menu-panel__place-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
                             </a>
+                            <img className="menu-panel__place-arrow" src={caretRight} width={16} height={16} alt="" />
                             {p.experienceHref && (
-                              <a href={p.experienceHref} className="menu-panel__experience" onClick={onClose}>
-                                <span>Explore the experience</span>
+                              <a href={p.experienceHref} className="menu-panel__tag menu-panel__tag--place" onClick={onClose}>
+                                Experience
                               </a>
                             )}
                           </li>
