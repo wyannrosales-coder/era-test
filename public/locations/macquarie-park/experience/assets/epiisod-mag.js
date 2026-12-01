@@ -66,7 +66,7 @@
       return {
         L: ['t-choc', ph(r, 1, 'inset:0') + '<div class="mg-grad"></div>' + ph(r, 2, 'right:7cqw;top:8cqw;width:28cqw;height:36cqw;border:1.2cqw solid #f4f0e6;box-shadow:0 2cqw 5cqw rgba(0,0,0,.25)') + '<div class="hd mg-num" style="left:6cqw;top:6cqw;font-size:40cqw;color:#f4f0e6">' + r.no + '</div>' +
           '<div class="mg-cap" style="left:8cqw;bottom:13cqw;width:70cqw"><span class="eb">' + r.kind + '</span><p class="hd" style="font-size:4.6cqw;line-height:1.2;margin:2cqw 0 0;font-style:italic">' + r.quote + '</p></div>' + fo(pl, 'l', 'on-ph')],
-        R: ['t-pearl', '<div class="mg-col"><span class="eb">' + r.kind + ' · 4 bedrooms</span><h3 class="hd" style="font-size:30cqw;margin:5cqw 0 0;letter-spacing:-.03em">' + r.name + '</h3>' +
+        R: ['t-pearl', '<div class="mg-col"><span class="eb">' + r.kind + ' · 4 bedrooms</span><h3 class="hd" style="font-size:25cqw;margin:5cqw 0 0;letter-spacing:-.03em">' + r.name + '</h3>' +
           '<div class="hd" style="font-size:5.2cqw;font-style:italic;margin:1cqw 0 0">4 Bedroom Ensuite</div><hr class="mg-hr"><p class="tx mg-drop">' + r.desc + '</p>' +
           '<div class="mg-row" style="margin-top:4cqw;gap:2cqw;flex:none">' + ph(r, 3, 'position:relative;flex:1;height:15cqw') + ph(r, 4, 'position:relative;flex:1;height:15cqw') + '</div>' +
           '<div class="mg-row" style="margin-top:auto;padding-top:3cqw">' + sp(r.sqm, 'sqm · room') + sp(r.sqm2, 'sqm · apartment') + sp('King', 'single bed') + '</div>' +
@@ -204,17 +204,21 @@
   // desktop sizing: closed, the heading sits just above the cover; opened, the book grows to nearly the full height of
   // the screen (as wide as fits) and centres itself, then shrinks back as it closes (book CSS reads --S and --dy, eased
   // by --c, which render() sets from the page turn)
+  // The book is laid out at its open (large) size, --Z times the closed one, and drawn smaller while closed: pages are
+  // only ever shrunk, never enlarged, so their type stays sharp when the book is open (enlarging a page blurred it)
   function sizeBook() {
     if (!window.matchMedia('(min-width: 992px)').matches) return;
+    var Z = parseFloat(book.style.getPropertyValue('--Z')) || 1;
+    var vh = stage.clientHeight, vw = stage.clientWidth, ph = book.offsetHeight / Z, w2 = book.offsetWidth / Z;
+    var S = Math.max(1, Math.min(0.86 * vh / ph, 0.94 * vw / w2));
+    book.style.setProperty('--S', S.toFixed(4));
+    book.style.setProperty('--Z', S.toFixed(4));
     var top = 0, el = book;
     while (el && el !== stage) { top += el.offsetTop; el = el.offsetParent; }
     if (el !== stage) return;
-    var vh = stage.clientHeight, vw = stage.clientWidth, ph = book.offsetHeight, w2 = book.offsetWidth;
-    var S = Math.max(1, Math.min(0.86 * vh / ph, 0.94 * vw / w2));
-    var dy = 0.47 * vh - (top + ph / 2);
-    book.style.setProperty('--S', S.toFixed(4));
-    book.style.setProperty('--dy', dy.toFixed(1) + 'px');
-    head.style.top = Math.max(12, top - head.offsetHeight - 22) + 'px';
+    var mid = top + book.offsetHeight / 2;                         // the book's centre (the same at either size)
+    book.style.setProperty('--dy', (0.47 * vh - mid).toFixed(1) + 'px');
+    head.style.top = Math.max(12, mid - ph / 2 - head.offsetHeight - 22) + 'px';
   }
   sizeBook();
   window.addEventListener('resize', sizeBook);

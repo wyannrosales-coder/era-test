@@ -365,10 +365,17 @@ html.ep-gh-lock .ep-fly_cards { visibility: hidden; }
 .ep-fly .ep-fly_nav .ep-fly_navbtn:disabled { opacity: .35; }
 .ep-fly .ep-fly_nav .ep-fly_count { display: block; min-width: 58px; pointer-events: none; }
 html.ep-gh-lock .ep-fly_nav { visibility: hidden; }
-@media (max-width: 767px) {
-  .ep-fly .ep-fly_nav { right: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); gap: 8px; }
-  .ep-fly .ep-fly_nav .ep-fly_navbtn { width: 38px; height: 38px; background: rgba(var(--fly-tint2), .5); border-color: rgba(244, 240, 230, .6); }
-  .ep-fly .ep-fly_nav .ep-fly_navbtn:disabled { opacity: .35; }
-  .ep-fly .ep-fly_nav .ep-fly_count { min-width: 30px; letter-spacing: .12em; }
+/* phones and touch tablets: no chevrons or count. The spaces move like stories: tap the right side for the next one,
+   the left third to go back (or swipe); the bars along the top show where you are */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .ep-fly .ep-fly_nav { display: none !important; }
 }
+
+/* the first visit on a touch screen: a short "Tap to explore" hint over the tour, shown once */
+.ep-fly_taphint { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.ep-fly_taphint.is-on { opacity: 1; }
+.ep-fly_taphint span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: rgba(var(--fly-tint2), .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; font: 600 12px/1 "DM Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.ep-fly_taphint span:last-child { animation: ep-fly-tapnudge 1.4s ease-in-out infinite; }
+@keyframes ep-fly-tapnudge { 50% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .ep-fly_taphint span:last-child { animation: none; } }
 @media (max-width: 767px) { .ep-fly_caps { bottom: calc(58px + env(safe-area-inset-bottom)); } }

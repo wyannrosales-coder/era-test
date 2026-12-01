@@ -476,3 +476,48 @@
   }
   .ep-mcover.is-in .ep-mcover_tap svg { animation: mcv-cta 5.4s ease-in-out 1.8s infinite; }
 }
+
+/* ---- Desktop magazine: sharp, readable, nothing covered ---------------------------------------------------------
+   epiisod-mag.js lays the book out at its open size (--Z times the closed size) and scales it down while closed, so the
+   open pages are drawn at full size: sharp type, nothing enlarged. Small print has a floor, the big mouse-following
+   NEXT / BACK bubble is gone (the bar under the book turns the pages), and the cover's lines no longer run under the
+   price. */
+@media (min-width: 992px) {
+  .ep-mag { overflow: hidden; }
+  .ep-mag_book {
+    --ph: calc(min(70vh, 60vw) * var(--Z, 1));
+    --pw: min(calc(var(--ph) * .8), calc(41vw * var(--Z, 1)));
+    perspective: calc(2800px * var(--Z, 1));
+    transform: translateX(calc(-25% * var(--c) / var(--Z, 1))) translateY(calc(var(--dy, 0px) * (1 - var(--c)))) scale(calc((1 + (var(--S, 1) - 1) * (1 - var(--c))) / var(--Z, 1)));
+  }
+  .ep-mag_cur { display: none !important; }
+  .ep-mag_book.has-cur { cursor: pointer; }
+
+  .mg .eb { font-size: max(1.55cqw, 11px); }
+  .mg .tx { font-size: max(2.2cqw, 13px) !important; }
+  .mg-sub { font-size: max(1.8cqw, 12px) !important; }
+  .mg-ft { font-size: max(2cqw, 13px); }
+  .mg-lk { font-size: max(1.6cqw, 11px); }
+  .mg-fo { font-size: max(1.45cqw, 10px); }
+  .mg small { font-size: max(1.5cqw, 10.5px); }
+
+  /* the toolbar under the book: easier to read and hit */
+  .ep-mag_tick { font-size: 12px; padding: 8px 8px 0; }
+  .ep-mag_tick::after { width: 22px; }
+}
+/* the cover's feature lines stop short of the price tag; on a small (phone) cover both shrink a little so they sit
+   side by side instead of overlapping */
+.cvx-feat { right: 44cqw; }
+.cvx-feat p { font-size: max(19px, 7cqw); }
+.cvx-tag b { font-size: max(19px, 8.2cqw); }
+.cvx-tag small { font-size: max(8.5px, 1.8cqw); }
+
+/* phones and tablets: the flipbook's small print has a floor, so nothing reads under ~11px */
+@media (max-width: 991px) {
+  .mp-eb { font-size: max(calc(var(--u) * 2.7), 11px); }
+  .mp small { font-size: max(calc(var(--u) * 2.4), 10.5px); }
+  .mp-lk { font-size: max(calc(var(--u) * 2.9), 11.5px); }
+  .rp-meta { font-size: max(calc(var(--u) * 2.5), 11px); }
+  .rp-ft { font-size: max(calc(var(--u) * 2.6), 12px); }
+  .ep-fb_t, .ep-fb_ct { font-size: 12px; }
+}

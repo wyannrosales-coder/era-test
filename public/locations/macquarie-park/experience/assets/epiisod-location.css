@@ -156,3 +156,39 @@ section#nearby { background: #ffffff !important; }
 
 /* portrait phones: a copy of the drifting clouds over the sky of the zoomed-out aerial (epiisod-location.js) */
 .ep-loc_pclouds { top: 0 !important; z-index: 2; height: 30vh; opacity: 0; -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 60%, transparent 100%); }
+
+/* ---- Bolder pins (readable over the busy aerial, desktop and phone) ----------------------------------------------
+   Places: a dark pin with a white ring and a sand centre, a stronger pulse, and a dark label joined to it by a short
+   line. EPIISOD: the biggest pin, in brand bronze, with its own pulse. */
+.ep-loc_core { width: 20px; height: 20px; margin: -10px 0 0 -10px; background: var(--ep-choc); border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 6px 18px rgba(0,0,0,.45); }
+.ep-loc_core::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--ep-sand); }
+.ep-loc_pulse { width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 2px solid #fff; }
+@keyframes ep-loc-pulse { 0% { transform: scale(1); opacity: .95; } 100% { transform: scale(3.4); opacity: 0; } }
+.ep-loc_label { left: 30px; top: -16px; padding: 9px 14px; background: var(--ep-choc); color: #fff; border: 0;
+  font-size: 12px; letter-spacing: .12em; box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+.ep-loc_label::before { content: ""; position: absolute; right: 100%; top: 50%; width: 12px; height: 2px; margin-top: -1px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.ep-loc_pt.is-flip .ep-loc_label { left: auto; right: 30px; }
+.ep-loc_pt.is-flip .ep-loc_label::before { right: auto; left: 100%; }
+/* labels set under or over their pin are joined by an upright line instead */
+.ep-loc_pt.is-under .ep-loc_label { top: 30px; }
+.ep-loc_pt.is-under .ep-loc_label::before { right: auto; left: 50%; top: auto; bottom: 100%; width: 2px; height: 12px; margin: 0 0 0 -1px; }
+.ep-loc_pt.is-over .ep-loc_label { bottom: 26px; }
+.ep-loc_pt.is-over .ep-loc_label::before { right: auto; left: 12px; top: 100%; width: 2px; height: 12px; margin: 0; }
+
+.ep-loc_pt[data-loc-pt="home"] .ep-loc_dot { left: -30px; top: -30px; width: 60px; height: 60px; }
+.ep-loc_pt[data-loc-pt="home"] .ep-loc_core { width: 42px; height: 42px; margin: -21px 0 0 -21px; background: var(--ep-bronze, #b8966e); border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(184,150,110,.35), 0 10px 28px rgba(0,0,0,.5); }
+.ep-loc_pt[data-loc-pt="home"] .ep-loc_core::after { content: "E"; width: auto; height: auto; margin: 0; inset: 0; background: none; border-radius: 0; font-size: 22px; color: #fff; }
+.ep-loc_pt[data-loc-pt="home"] .ep-loc_pulse { width: 42px; height: 42px; margin: -21px 0 0 -21px; border: 2px solid var(--ep-bronze, #b8966e); }
+.ep-loc_pt[data-loc-pt="home"] .ep-loc_label { left: 40px; top: -18px; padding: 11px 16px; background: var(--ep-bronze, #b8966e); color: #fff; border: 0; font-size: 13px; }
+.ep-loc_pt[data-loc-pt="home"].is-flip .ep-loc_label { left: auto; right: 40px; }
+.ep-loc_pt[data-loc-pt="home"].is-under .ep-loc_label { top: 40px; }
+
+@media (max-width: 767px) {
+  .ep-loc_label { left: 24px; top: -14px; padding: 8px 11px; font-size: 11px; letter-spacing: .1em; }
+  .ep-loc_label::before { width: 8px; }
+  .ep-loc_pt.is-flip .ep-loc_label { right: 24px; }
+  .ep-loc_pt[data-loc-pt="home"] .ep-loc_label { left: 34px; top: -16px; padding: 9px 13px; font-size: 12px; }
+  .ep-loc_pt[data-loc-pt="home"].is-flip .ep-loc_label { right: 34px; }
+}

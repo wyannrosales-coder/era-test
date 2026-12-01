@@ -609,6 +609,37 @@
     goTo(near);
   }
   pin.addEventListener('pointerup', release);
+
+  // touch screens, first visit only: "Tap to explore" for a few seconds once the tour is on screen, gone at the first tap
+  if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    var seen = false;
+    try { seen = localStorage.getItem('ep-fly-taphint') === '1'; } catch (e) {}
+    if (!seen) {
+      var hint = document.createElement('div');
+      hint.className = 'ep-fly_taphint';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.innerHTML = '<span>\u2039 Back</span><span>Tap to explore \u203a</span>';
+      pin.appendChild(hint);
+      var hideHint = function () {
+        hint.classList.remove('is-on');
+        try { localStorage.setItem('ep-fly-taphint', '1'); } catch (e) {}
+        setTimeout(function () { hint.remove(); }, 600);
+        pin.removeEventListener('pointerdown', onPress);
+        if (typeof hintMo !== 'undefined') hintMo.disconnect();
+      };
+      // a tap on the tour itself (not a button such as Start the tour) dismisses it, or shows it's already understood
+      var onPress = function (e) { if (!e.target.closest('button, a')) hideHint(); };
+      pin.addEventListener('pointerdown', onPress);
+      // once the tour has left its start screen (the first space is on), when tapping starts to mean something
+      var showHint = function () {
+        if (!hint.isConnected || root.classList.contains('is-first')) return;
+        hintMo.disconnect();
+        setTimeout(function () { if (hint.isConnected) { hint.classList.add('is-on'); setTimeout(function () { if (hint.isConnected) hideHint(); }, 4500); } }, 700);
+      };
+      var hintMo = new MutationObserver(showHint);
+      hintMo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
   pin.addEventListener('pointercancel', function () { if (dg && dg.on) release(null); else dg = null; });
 
   // ---- auto-tour -------------------------------------------------------------------------------------------------
