@@ -18,7 +18,6 @@ const GROUPS: Record<'life' | 'contact' | 'blog', Link[]> = {
   life: [
     { label: 'Why EPIISOD', href: '/why-epiisod' },
     { label: 'Experience', href: '/experience' },
-    { label: 'Experience · Macquarie Park', href: '/locations/macquarie-park/experience' },
     { label: 'Promotions', href: '/promotions' },
   ],
   contact: [
@@ -143,6 +142,9 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
     </div>
   );
 
+  // Properties that have an experience page
+  const experiences = PROPERTIES.filter((p) => !p.comingSoon && p.experienceHref);
+
   /** A page of links: a big title and one large row per link. */
   const linkPage = (key: Exclude<PageKey, 'locations'>, title: string) =>
     panel(
@@ -159,6 +161,19 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                   {l.label}
                   <img src={caretRight} width={16} height={16} alt="" />
                 </a>
+                {/* Each property's own experience page, as tags under Experience */}
+                {key === 'life' && l.label === 'Experience' && experiences.length > 0 && (
+                  <ul className="menu-panel__tags" aria-label="Enter a property's experience">
+                    {experiences.map((p) => (
+                      <li key={p.id}>
+                        <a href={p.experienceHref} className="menu-panel__tag" onClick={onClose}>
+                          {p.name.replace(/^EPIISOD\s+/, '')}
+                          <img src={caretRight} width={12} height={12} alt="" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>

@@ -199,7 +199,7 @@
   list-style: none;
 }
 
-.menu-panel__links li + li {
+.menu-panel__links > li + li {
   border-top: 1px solid var(--line-edge);
 }
 
@@ -220,6 +220,40 @@
 .menu-panel__link:hover,
 .menu-panel__link:active {
   color: var(--accent-text);
+}
+
+/* The property experience pages: tags under Experience */
+.menu-panel__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -4px 0 0;
+  padding: 0 0 18px;
+  list-style: none;
+}
+
+.menu-panel__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-edge);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  color: var(--text-strong);
+  transition:
+    background-color 200ms var(--ease-in-out),
+    border-color 200ms var(--ease-in-out);
+}
+
+.menu-panel__tag:hover,
+.menu-panel__tag:active {
+  border-color: var(--text-strong);
+  background: var(--bronze-300);
 }
 
 /* Language and the prototype settings, quietly below the list */
