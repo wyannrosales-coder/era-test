@@ -466,6 +466,9 @@
       el.className = 'fb-hf ' + which;
       el.innerHTML = '<div class="fb-pg mp ' + p[0] + '">' + p[1] + '</div><i class="fb-sh"></i>';
       if (which === 'bot') [].forEach.call(el.querySelectorAll('a, button'), function () {});
+      // these pages are built when the flipbook opens, outside the sections the page's loader (epiisod-perf.js) watches, so their
+      // photos would stay on the blank placeholder: give them their address now
+      [].forEach.call(el.querySelectorAll('img[data-ep-src]'), function (im) { im.src = im.getAttribute('data-ep-src'); im.removeAttribute('data-ep-src'); });
       fbPool[key] = el;
     }
     return fbPool[key];
