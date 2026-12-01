@@ -51,10 +51,10 @@
 }
 
 /*
- * Locations slides in over the main list from the right. Coming in it arrives briskly and
+ * Every other page slides in over the main list from the right. Coming in it arrives briskly and
  * glides into place; on Back it eases away, then gathers speed off-screen.
  */
-.menu-panel--locations {
+.menu-panel--page {
   max-width: none;
   margin: 0;
   align-items: center;
@@ -66,12 +66,12 @@
     visibility 0s linear 500ms;
 }
 
-.menu-panel--locations > * {
+.menu-panel--page > * {
   width: 100%;
   max-width: 640px;
 }
 
-.hamburger__panels.is-locations .menu-panel--locations {
+.menu-panel--page.is-active {
   transform: none;
   visibility: visible;
   transition:
@@ -188,57 +188,38 @@
 
 .menu-panel__caret {
   flex: none;
-  transition: transform 250ms var(--ease-in-out);
 }
 
-.menu-panel__group.is-expanded .menu-panel__caret {
-  transform: rotate(180deg);
-}
-
-/* A group (Life, Contact, Blog) opens in place: the grid row grows */
-.menu-panel__sub {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 300ms var(--ease-in-out);
-}
-
-.menu-panel__group.is-expanded .menu-panel__sub {
-  grid-template-rows: 1fr;
-}
-
-.menu-panel__sub-clip {
+/* A page of links (Life @ EPIISOD, Contact, Blog) */
+.menu-panel__links {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-  overflow: hidden;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menu-panel__group.is-expanded .menu-panel__sub-clip {
-  padding-bottom: 14px;
+.menu-panel__links li + li {
+  border-top: 1px solid var(--line-edge);
 }
 
-.menu-panel__sub-link {
+.menu-panel__link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 16px;
-  border-radius: var(--r-ctl);
-  background: var(--surface-2);
-  font-size: 16px;
-  line-height: 1.3;
+  gap: 16px;
+  min-height: 68px;
+  padding: 12px 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: var(--text-strong);
-  transition: background-color 200ms var(--ease-in-out);
 }
 
-.menu-panel__sub-link:hover,
-.menu-panel__sub-link:active {
-  background: var(--bronze-300);
+.menu-panel__link:hover,
+.menu-panel__link:active {
+  color: var(--accent-text);
 }
 
 /* Language and the prototype settings, quietly below the list */
@@ -342,101 +323,95 @@
   color: var(--accent-text);
 }
 
-.menu-panel__cards {
+.menu-panel__places {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menu-panel__card {
-  position: relative;
-  overflow: hidden;
+.menu-panel__place {
   border: 1px solid var(--line-edge);
   border-radius: var(--r-card);
   background: var(--surface-white);
+  overflow: hidden;
 }
 
-.menu-panel__card-link {
-  display: block;
+/* A small photo on the left, the name on the right */
+.menu-panel__place-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
   color: var(--text-strong);
 }
 
-.menu-panel__card-photo {
+.menu-panel__place-photo {
+  flex: none;
   display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  width: 84px;
+  height: 64px;
+  border-radius: var(--r-media);
   object-fit: cover;
   background: var(--surface-2);
 }
 
-.menu-panel__card-text {
+.menu-panel__place-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px;
+  gap: 2px;
 }
 
-.menu-panel__card-city {
+.menu-panel__place-city {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-soft);
 }
 
-.menu-panel__card-name {
+.menu-panel__place-name {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
-.menu-panel__card-cta {
-  display: inline-flex;
+.menu-panel__place-arrow {
+  flex: none;
+}
+
+/* A property's experience page: its own full-width row under the property, so it reads as a second
+   place to go and is easy to tap */
+.menu-panel__experience {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 104px;
+  border-top: 1px solid var(--line-edge);
+  background: var(--surface-2);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 
-/* A property's experience page, over the corner of its photo */
-.menu-panel__experience {
+.menu-panel__experience::before {
+  content: '';
   position: absolute;
-  top: 12px;
-  right: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--r-pill);
-  background: rgba(var(--ink-deep-rgb), 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #fff;
+  display: none;
 }
 
 .menu-panel__experience::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
-.menu-panel__experience::before {
-  content: '';
-  width: 0;
-  height: 0;
-  border-block: 3px solid transparent;
-  border-left: 5px solid currentColor;
+  content: '→';
+  font-size: 14px;
+  letter-spacing: 0;
 }
 
 .menu-panel :focus-visible {
@@ -444,17 +419,9 @@
   outline-offset: 2px;
 }
 
-/* Tablets: the cards sit two across */
-@media (min-width: 560px) {
-  .menu-panel__cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hamburger__panels,
-  .menu-panel--locations,
+  .menu-panel--page,
   .menu-panel__items > li,
   .menu-panel__extras {
     transition: none;

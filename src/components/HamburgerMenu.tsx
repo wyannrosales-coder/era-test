@@ -1,11 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from 'react';
 import { PROPERTIES, REGIONS } from './locationData';
 import { setScrollLocked } from '../lib/smoothScroll';
 import logo from '../assets/nav-logo-compact.svg';
 import closeIcon from '../assets/menu/close.svg';
 import caretRight from '../assets/menu/caret-right.svg';
-import caretDown from '../assets/menu/caret-down.svg';
 import caretLeft from '../assets/menu/caret-left.svg';
 import SettingsButton from './SettingsModal';
 import { LanguageRow } from './LanguageSelect';
@@ -33,6 +32,9 @@ const GROUPS: Record<'life' | 'contact' | 'blog', Link[]> = {
   ],
 };
 
+/** The pages that open over the main list. */
+type PageKey = 'life' | 'locations' | 'contact' | 'blog';
+
 type HamburgerMenuProps = {
   open: boolean;
   onClose: () => void;
@@ -54,6 +56,15 @@ function PanelHeader({ onClose, closeRef }: { onClose: () => void; closeRef?: Re
   );
 }
 
+function BackButton({ onBack }: { onBack: () => void }) {
+  return (
+    <button type="button" className="menu-panel__back" onClick={onBack}>
+      <img src={caretLeft} width={16} height={16} alt="" />
+      Back
+    </button>
+  );
+}
+
 /** A row's big label and the line saying what is behind it. */
 function Row({ label, hint }: { label: string; hint: string }) {
   return (
@@ -64,42 +75,17 @@ function Row({ label, hint }: { label: string; hint: string }) {
   );
 }
 
-function Group({ label, hint, links, onNavigate, index }: { label: string; hint: string; links: Link[]; onNavigate: () => void; index: number }) {
-  const [expanded, setExpanded] = useState(false);
-  const id = useId();
-  return (
-    <li className={`menu-panel__group${expanded ? ' is-expanded' : ''}`} style={at(index)}>
-      <button type="button" className="menu-panel__item" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded((e) => !e)}>
-        <Row label={label} hint={hint} />
-        <img className="menu-panel__caret" src={caretDown} width={16} height={16} alt="" />
-      </button>
-      <div id={id} className="menu-panel__sub">
-        <ul className="menu-panel__sub-clip">
-          {links.map((l) => (
-            <li key={l.label}>
-              <a href={l.href} className="menu-panel__sub-link" tabIndex={expanded ? undefined : -1} onClick={onNavigate}>
-                {l.label}
-                <img src={caretRight} width={14} height={14} alt="" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </li>
-  );
-}
-
 /**
- * The menu on phones and tablets: a full-screen page. The main list has large rows (Life @ EPIISOD,
- * Contact and Blog expand in place) and Find a room and Book a tour stay pinned at the foot.
- * Locations slides in as a second full-screen page, with a photo card for each open property.
+ * The menu on phones and tablets: a full-screen page. The main list has large rows, and Find a room
+ * and Book a tour stay pinned at the foot. Every row that holds more opens its own full-screen page
+ * (Life @ EPIISOD, Locations, Contact, Blog), so the menu works one way throughout: tap in, Back out.
  */
 export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
-  const [locationsOpen, setLocationsOpen] = useState(false);
+  // The page shown on top of the main list, if any
+  const [view, setView] = useState<PageKey | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const backRef = useRef<HTMLButtonElement>(null);
-  const locationsButtonRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   // While open: freeze the page, start focus on the close button, close on Escape
   useEffect(() => {
@@ -121,18 +107,23 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
 
   // Each opening starts on the main list
   useEffect(() => {
-    if (!open) setLocationsOpen(false);
+    if (!open) setView(null);
   }, [open]);
 
-  const showLocations = (show: boolean) => {
-    setLocationsOpen(show);
-    requestAnimationFrame(() => (show ? backRef.current : locationsButtonRef.current)?.focus({ preventScroll: true }));
+  // Going into a page puts focus on its Back button; coming out returns it to the row that opened it
+  const show = (next: PageKey | null, from?: HTMLElement) => {
+    if (next) openerRef.current = from ?? null;
+    setView(next);
+    requestAnimationFrame(() => {
+      if (next) panelRef.current?.querySelector<HTMLElement>(`.menu-panel--${next} .menu-panel__back`)?.focus({ preventScroll: true });
+      else openerRef.current?.focus({ preventScroll: true });
+    });
   };
 
   // Keep Tab within the panel while it's open
   const trapFocus = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab') return;
-    const scope = locationsOpen ? panelRef.current?.querySelector('.menu-panel--locations') : panelRef.current?.querySelector('.menu-panel--main');
+    const scope = panelRef.current?.querySelector(`.menu-panel--${view ?? 'main'}`);
     const focusable = scope ? [...scope.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter((el) => el.tabIndex !== -1) : [];
     if (!focusable.length) return;
     const first = focusable[0];
@@ -147,16 +138,49 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
   };
 
   const panel = (key: string, children: ReactNode) => (
-    <div className={`menu-panel menu-panel--${key}`} data-lenis-prevent>
+    <div className={`menu-panel menu-panel--${key}${key === 'main' ? '' : ' menu-panel--page'}${view === key ? ' is-active' : ''}`} data-lenis-prevent>
       {children}
     </div>
+  );
+
+  /** A page of links: a big title and one large row per link. */
+  const linkPage = (key: Exclude<PageKey, 'locations'>, title: string) =>
+    panel(
+      key,
+      <>
+        <PanelHeader onClose={onClose} />
+        <div className="menu-panel__scroll">
+          <BackButton onBack={() => show(null)} />
+          <h2 className="menu-panel__heading">{title}</h2>
+          <ul className="menu-panel__links">
+            {GROUPS[key].map((l) => (
+              <li key={l.label}>
+                <a href={l.href} className="menu-panel__link" onClick={onClose}>
+                  {l.label}
+                  <img src={caretRight} width={16} height={16} alt="" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </>,
+    );
+
+  /** A main-list row that opens a page. */
+  const pageRow = (key: PageKey, label: string, hint: string, index: number) => (
+    <li style={at(index)}>
+      <button type="button" className="menu-panel__item" aria-label={`${label} menu`} onClick={(e) => show(key, e.currentTarget)}>
+        <Row label={label} hint={hint} />
+        <img className="menu-panel__caret" src={caretRight} width={16} height={16} alt="" />
+      </button>
+    </li>
   );
 
   return (
     <div className={`hamburger${open ? ' is-open' : ''}`} aria-hidden={!open}>
       <div
         ref={panelRef}
-        className={`hamburger__panels${locationsOpen ? ' is-locations' : ''}`}
+        className={`hamburger__panels${view ? ' has-page' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label="Menu"
@@ -169,28 +193,16 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
             <div className="menu-panel__scroll">
               <nav aria-label="Menu">
                 <ul className="menu-panel__items">
-                  <Group index={0} label="Life @ EPIISOD" hint="Why us, the experience, promotions" links={GROUPS.life} onNavigate={onClose} />
-                  {/* Every open property, with its photo */}
-                  <li style={at(1)}>
-                    <button
-                      ref={locationsButtonRef}
-                      type="button"
-                      className="menu-panel__item"
-                      aria-label="Locations menu"
-                      onClick={() => showLocations(true)}
-                    >
-                      <Row label="Locations" hint="Find your EPIISOD" />
-                      <img className="menu-panel__caret menu-panel__caret--right" src={caretRight} width={16} height={16} alt="" />
-                    </button>
-                  </li>
-                  <Group index={2} label="Contact" hint="Get in touch, join the waitlist, FAQs" links={GROUPS.contact} onNavigate={onClose} />
+                  {pageRow('life', 'Life @ EPIISOD', 'Why us, the experience, promotions', 0)}
+                  {pageRow('locations', 'Locations', 'Find your EPIISOD', 1)}
+                  {pageRow('contact', 'Contact', 'Get in touch, join the waitlist, FAQs', 2)}
                   <li style={at(3)}>
                     <a href="/about" className="menu-panel__item" onClick={onClose}>
                       <Row label="About" hint="Our story" />
-                      <img className="menu-panel__caret menu-panel__caret--right" src={caretRight} width={16} height={16} alt="" />
+                      <img className="menu-panel__caret" src={caretRight} width={16} height={16} alt="" />
                     </a>
                   </li>
-                  <Group index={4} label="Blog" hint="For parents and international students" links={GROUPS.blog} onNavigate={onClose} />
+                  {pageRow('blog', 'Blog', 'For parents and international students', 4)}
                 </ul>
               </nav>
               <div className="menu-panel__extras" style={at(5)}>
@@ -209,15 +221,14 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
           </>,
         )}
 
+        {linkPage('life', 'Life @ EPIISOD')}
+
         {panel(
           'locations',
           <>
             <PanelHeader onClose={onClose} />
             <div className="menu-panel__scroll">
-              <button ref={backRef} type="button" className="menu-panel__back" onClick={() => showLocations(false)}>
-                <img src={caretLeft} width={16} height={16} alt="" />
-                Back
-              </button>
+              <BackButton onBack={() => show(null)} />
               <h2 className="menu-panel__heading">Locations</h2>
               <div className="menu-panel__countries">
                 {REGIONS.map((region) => {
@@ -227,23 +238,20 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
                   return (
                     <section key={region.id} className="menu-panel__country">
                       <p className="menu-panel__country-name">{region.name}</p>
-                      <ul className="menu-panel__cards">
+                      <ul className="menu-panel__places">
                         {here.map((p) => (
-                          <li key={p.id} className="menu-panel__card">
-                            <a href={p.href} className="menu-panel__card-link" onClick={onClose}>
-                              <img className="menu-panel__card-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
-                              <span className="menu-panel__card-text">
-                                <span className="menu-panel__card-city">{p.city}</span>
-                                <span className="menu-panel__card-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
-                                <span className="menu-panel__card-cta">
-                                  View property
-                                  <img src={caretRight} width={14} height={14} alt="" />
-                                </span>
+                          <li key={p.id} className="menu-panel__place">
+                            <a href={p.href} className="menu-panel__place-link" onClick={onClose}>
+                              <img className="menu-panel__place-photo" src={p.listingImage ?? p.image} alt="" loading="lazy" decoding="async" />
+                              <span className="menu-panel__place-text">
+                                <span className="menu-panel__place-city">{p.city}</span>
+                                <span className="menu-panel__place-name">{p.name.replace(/^EPIISOD\s+/, '')}</span>
                               </span>
+                              <img className="menu-panel__place-arrow" src={caretRight} width={16} height={16} alt="" />
                             </a>
                             {p.experienceHref && (
                               <a href={p.experienceHref} className="menu-panel__experience" onClick={onClose}>
-                                Experience
+                                <span>Explore the experience</span>
                               </a>
                             )}
                           </li>
@@ -256,6 +264,9 @@ export default function HamburgerMenu({ open, onClose }: HamburgerMenuProps) {
             </div>
           </>,
         )}
+
+        {linkPage('contact', 'Contact')}
+        {linkPage('blog', 'Blog')}
       </div>
     </div>
   );
