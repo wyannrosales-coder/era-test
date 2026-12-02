@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import type { CSSProperties } from "react";
 import type { MapMarker } from "./PropertyMap";
 import { PLACE_CATEGORIES, cssUrl } from "./placeCategories";
 import { useExitParallax } from "../../lib/useExitParallax";
-import { setScrollLocked } from "../../lib/smoothScroll";
 import pin from "../../assets/property/icon-location-pin.svg";
 import searchIcon from "../../assets/property/location/icon-search.svg";
 import closeIcon from "../../assets/property/location/icon-close.svg";
@@ -39,6 +39,16 @@ function formatDistance(km: number) {
 const walkTime = (km: number) =>
   km <= 2 ? `${Math.max(1, Math.round(km / 0.075))} min walk` : "";
 
+/** Door-to-door estimates for a campus, from the straight line plus a street detour (all approximate). */
+function commute(km: number) {
+  const road = km * 1.3;
+  const walkMin = road / 0.075;
+  const bikeMin = road / 0.25;
+  const transitMin = 6 + road / 0.45;
+  const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.round(m % 60)} min` : `${Math.max(1, Math.round(m))} min`);
+  return { walk: walkMin <= 45 ? fmt(walkMin) : null, bike: bikeMin <= 60 ? fmt(bikeMin) : null, transit: fmt(transitMin) };
+}
+
 /** The distances the list can be limited to (km); null is any. */
 const DISTANCES: { km: number | null; label: string }[] = [
   { km: null, label: "Any" },
@@ -64,8 +74,8 @@ const iconStyle = (icon: string) =>
  * distance and name. Pointing at a place in the list lights its marker, and choosing one
  * moves the map to it and opens its card (photo, address, directions).
  *
- * Phones: the map shows the chips and every marker; a button at its foot opens it full
- * screen with the list rising from the bottom.
+ * Phones: the map stays in the page, with the list as a sheet over its foot that drags between
+ * peek (the ways to campus), half and full.
  */
 export default function PropertyLocation({
   id,
@@ -100,9 +110,15 @@ export default function PropertyLocation({
   const [narrow, setNarrow] = useState(
     () => window.matchMedia("(max-width: 1000px)").matches,
   );
-  /** Phones: the map fills the screen, with the list at its foot. */
-  const [full, setFull] = useState(false);
-  const isFull = phone && full;
+  /** Phones: the list is a sheet over the map's foot, at one of three heights (dragged by its handle). */
+  const [sheet, setSheet] = useState<"peek" | "half" | "full">("peek");
+  const [dragH, setDragH] = useState<number | null>(null);
+  const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
+  const PEEK_H = 204;
+  const sheetHeights = () => {
+    const box = mapBoxRef.current?.clientHeight ?? 640;
+    return { peek: PEEK_H, half: Math.round(box * 0.58), full: box - 60 };
+  };
 
   useEffect(() => {
     const phoneQuery = window.matchMedia("(max-width: 700px)");
@@ -130,21 +146,12 @@ export default function PropertyLocation({
     return () => io.disconnect();
   }, [mapNear]);
 
-  // Full screen: the page stays still behind it; Escape closes it
+  // The chat button steps aside while the sheet is fully open
   useEffect(() => {
-    if (!isFull) return;
-    setScrollLocked(true);
-    // The chat button would sit over the list
-    document.body.classList.add("map-is-full");
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeFull();
-    document.addEventListener("keydown", onKey);
-    return () => {
-      setScrollLocked(false);
-      document.body.classList.remove("map-is-full");
-      document.removeEventListener("keydown", onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isFull]);
+    const open = phone && sheet === "full";
+    document.body.classList.toggle("map-is-full", open);
+    return () => document.body.classList.remove("map-is-full");
+  }, [phone, sheet]);
 
   // Every place, with its kind and distance
   const everything = useMemo<ListedPlace[]>(() => {
@@ -230,12 +237,40 @@ export default function PropertyLocation({
     setQuery("");
   };
 
-  const closeFull = () => {
-    setFull(false);
-    setHover(null);
+  // The sheet: drag the handle, or tap it to step through the heights
+  const snapTo = (h: number) => {
+    const hs = sheetHeights();
+    const nearest = (Object.entries(hs) as ["peek" | "half" | "full", number][]).sort(
+      (a, b) => Math.abs(a[1] - h) - Math.abs(b[1] - h),
+    )[0][0];
+    setSheet(nearest);
+    setDragH(null);
+  };
+  const onGripDown = (e: ReactPointerEvent) => {
+    const hs = sheetHeights();
+    drag.current = { y: e.clientY, h: hs[sheet], moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onGripMove = (e: ReactPointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dy = d.y - e.clientY;
+    if (Math.abs(dy) > 6) d.moved = true;
+    if (d.moved) {
+      const hs = sheetHeights();
+      setDragH(Math.min(hs.full, Math.max(hs.peek, d.h + dy)));
+    }
+  };
+  const onGripUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (d.moved && dragH !== null) snapTo(dragH);
+    else setSheet((s) => (s === "peek" ? "half" : s === "half" ? "full" : "peek"));
   };
 
   const choose = (placeId: string) => {
+    if (phone) setSheet("peek");
     setSelected(placeId);
     setFocus({ id: placeId, n: ++picks.current });
   };
@@ -264,16 +299,14 @@ export default function PropertyLocation({
   }, [kinds, maxKm, needle]);
 
   const panelWidth = narrow ? 320 : 400;
-  const panelShown = isFull || (!phone && listOpen);
+  const panelShown = phone || listOpen;
   // The corner of the map the list and chips cover, kept clear when framing places
   const inset = useMemo(
     () =>
-      isFull
-        ? { left: 0, top: 112, bottom: window.innerHeight * 0.44 + 16 }
-        : phone
-          ? { left: 0, top: 64, bottom: 72 }
-          : { left: listOpen ? panelWidth + 48 : 0, top: 120 },
-    [phone, isFull, listOpen, panelWidth],
+      phone
+        ? { left: 0, top: 64, bottom: PEEK_H + 12 }
+        : { left: listOpen ? panelWidth + 8 : 0, top: 72 },
+    [phone, listOpen, panelWidth],
   );
 
   // What the map frames: the places this close to the property (or, with a distance chosen,
@@ -283,7 +316,17 @@ export default function PropertyLocation({
     const near = visible.filter((p) => p.km <= FRAME_KM);
     return (near.length ? near : visible.slice(0, 5)).map((p) => p.place);
   }, [visible, maxKm]);
-  const frameKey = `${[...kinds].sort().join(",")}|${maxKm}|${needle}|${isFull}|${phone}|${listOpen}`;
+  const frameKey = `${[...kinds].sort().join(",")}|${maxKm}|${needle}|${phone}|${listOpen}`;
+
+  // The nearest campuses, with how long they take to reach
+  const campuses = useMemo(
+    () => everything.filter((p) => p.source === "Education").sort((a, b) => a.km - b.km).slice(0, 4),
+    [everything],
+  );
+  const route = useMemo(() => {
+    const p = selected ? everything.find((e) => e.id === selected) : undefined;
+    return p ? { lat: p.place.lat, lng: p.place.lng } : null;
+  }, [selected, everything]);
 
   const highlight = hover ?? selected;
   const heading = `${visible.length} ${visible.length === 1 ? "place" : "places"} nearby`;
@@ -312,7 +355,7 @@ export default function PropertyLocation({
 
         <div
           ref={mapBoxRef}
-          className={`property-location__map${isFull ? " is-full" : ""}${panelShown && !phone ? " has-panel" : ""}`}
+          className={`property-location__map${panelShown && !phone ? " has-panel" : ""}`}
           style={{ "--panel-w": `${panelWidth}px` } as CSSProperties}
         >
           <Suspense fallback={null}>
@@ -328,30 +371,12 @@ export default function PropertyLocation({
                 inset={inset}
                 highlight={highlight}
                 focus={focus}
-                full={isFull}
+                route={route}
                 extras={extras}
                 onMarkerClick={onMarkerClick}
               />
             )}
           </Suspense>
-
-          {isFull && (
-            <button
-              type="button"
-              className="property-location__close"
-              aria-label="Close map"
-              onClick={closeFull}
-            >
-              <img
-                loading="lazy"
-                decoding="async"
-                src={closeIcon}
-                width={24}
-                height={24}
-                alt=""
-              />
-            </button>
-          )}
 
           {/* Filter by kind of place: any number at once */}
           <div
@@ -406,30 +431,37 @@ export default function PropertyLocation({
             </button>
           )}
 
-          {phone && !full && (
-            <button
-              type="button"
-              className="place-fold place-fold--phone"
-              onClick={() => setFull(true)}
-            >
-              <img
-                loading="lazy"
-                decoding="async"
-                src={searchIcon}
-                width={20}
-                height={20}
-                alt=""
-              />
-              View list
-              <span className="place-chip__count">{visible.length}</span>
-            </button>
-          )}
-
           {panelShown && (
             <aside
-              className="place-panel"
+              className={`place-panel${dragH !== null ? " is-dragging" : ""}`}
+              data-sheet={sheet}
+              style={
+                phone
+                  ? ({ "--sheet-h": `${dragH ?? sheetHeights()[sheet]}px` } as CSSProperties)
+                  : undefined
+              }
               aria-label="Places near the property"
             >
+              {phone && (
+                <div
+                  className="place-sheet__grip"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={sheet === "full" ? "Lower the list" : "Raise the list"}
+                  onPointerDown={onGripDown}
+                  onPointerMove={onGripMove}
+                  onPointerUp={onGripUp}
+                  onPointerCancel={onGripUp}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSheet((s) => (s === "peek" ? "half" : s === "half" ? "full" : "peek"));
+                    }
+                  }}
+                >
+                  <span />
+                </div>
+              )}
               <header className="place-panel__head">
                 <div>
                   <h3 className="place-panel__title" aria-live="polite">
@@ -464,6 +496,34 @@ export default function PropertyLocation({
                   </button>
                 )}
               </header>
+
+              {campuses.length > 0 && (
+                <section className="commute" aria-label="Getting to campus">
+                  <h4 className="commute__title">Getting to campus</h4>
+                  <ul className="commute__list" data-lenis-prevent>
+                    {campuses.map((c) => {
+                      const t = commute(c.km);
+                      return (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            className={`commute__pill${c.id === selected ? " is-on" : ""}`}
+                            onClick={() => choose(c.id)}
+                          >
+                            <span className="commute__name">{c.place.name}</span>
+                            <span className="commute__times">
+                              {t.walk ? <span>Walk {t.walk}</span> : null}
+                              {t.bike ? <span>Cycle {t.bike}</span> : null}
+                              <span>Transit ~{t.transit}</span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="commute__note">Estimates from the straight-line distance.</p>
+                </section>
+              )}
 
               <label className="place-search">
                 <img

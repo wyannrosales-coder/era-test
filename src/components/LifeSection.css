@@ -4,34 +4,46 @@
   background: var(--surface-1);
 }
 
-/* Intro stays pinned underneath while the wellness fold scrolls up over it */
+/* The intro scrolls away as the grid rises from below and pushes it up */
 .life__intro {
-  position: sticky;
-  top: 0;
+  position: relative;
   background: var(--surface-1);
 }
 
-/* Drifts up and dims as it's covered — animated by GSAP in LifeSection.tsx */
+.life__wellness {
+  position: relative;
+  background: var(--surface-1);
+  will-change: transform;
+}
+
+/* Doesn't move: the push is measured from here (LifeSection.tsx) */
+.life__slot {
+  position: relative;
+}
+
 .life__intro-content {
   will-change: transform;
 }
 
-/* A full screen tall, so it also dims any space below the intro on tall screens */
-.life__intro-shade {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100vh;
-  background: var(--royal-chocolate-700);
-  opacity: 0;
+/* The photos that fly from the intro to the grid and on to Partners (LifeSection.tsx). They sit on a
+   fixed layer above the page, below the nav, and are placed by script. */
+.life__flyers {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
   pointer-events: none;
 }
 
-/* Laid out a screen below the intro, so it scrolls up over it */
-.life__wellness {
+.life__flyer {
   position: absolute;
-  top: var(--slide, 100vh);
   left: 0;
-  z-index: 1;
-  width: 100%;
-  background: var(--surface-1);
+  top: 0;
+  overflow: hidden;
+  will-change: transform, width, height;
+}
+
+.life__flyer img {
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
 }

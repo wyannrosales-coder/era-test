@@ -70,10 +70,10 @@ export default function PropertyPage({ content }: { content: PropertyContent }) 
   return (
     <>
       <Nav
-        // The property's experience page, when it has one, joins the row as its first link
+        // The property's experience page, when it has one, joins the row as its last link
         subLinks={
           content.experienceHref
-            ? [{ label: 'Experience', target: 'experience', href: content.experienceHref }, ...SUB_LINKS]
+            ? [...SUB_LINKS, { label: 'Experience', target: 'experience', href: content.experienceHref }]
             : SUB_LINKS
         }
         hideBarAfter={SECTIONS.amenities}

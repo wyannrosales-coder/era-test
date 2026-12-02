@@ -108,10 +108,7 @@
   transition: left 300ms var(--ease-in-out);
 }
 
-/* Light: Positron's greys, warmed a touch towards the page's cream */
-.property-map:not(.is-dark-base) .leaflet-tile-pane {
-  filter: sepia(0.22) saturate(0.9);
-}
+/* Light: recoloured in the style itself (mapStyle.ts), no filter needed */
 
 /* Dark: the light Positron style, inverted */
 .property-map.is-dark-base .leaflet-tile-pane {
@@ -559,93 +556,66 @@ body.map-is-full .enquiry-pill {
     right: 12px;
   }
 
-  /* A button at the map's foot opens the list full screen */
-  .place-fold--phone {
-    position: absolute;
-    left: 50%;
-    bottom: 20px;
-    z-index: 501;
-    display: inline-flex;
-    gap: 10px;
-    min-height: 48px;
-    padding: 0 20px;
-    border-color: var(--royal-chocolate-700);
-    background: var(--royal-chocolate-700);
-    color: var(--white);
-    transform: translateX(-50%);
+  /* The list is a sheet over the map's foot: peek, half or full, set by --sheet-h */
+  .property-location__map {
+    min-height: 680px;
   }
 
-  .place-fold--phone img {
-    filter: brightness(0) invert(1);
-  }
-
-  .place-fold--phone .place-chip__count {
-    background: var(--bronze-600);
-  }
-
-  /* Full screen: over the whole page, nav included. The section's drift (a transform)
-     would hold a fixed map inside it, so it's let go while the map is open. */
-  .property-location:has(.is-full) [data-exit-content] {
-    transform: none !important;
-    will-change: auto;
-  }
-
-  .property-location__map.is-full {
-    position: fixed;
-    inset: 0;
-    z-index: 1200;
-    height: 100vh;
-    height: 100dvh;
-    max-width: none;
-    border: 0;
-  }
-
-  /* Chips along the top, leaving the corner for the cross */
-  .property-location__map.is-full .place-chips {
-    top: 8px;
-    left: 12px;
-    right: 60px;
-  }
-
-  .property-location__map.is-full .property-location__close {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    z-index: 600;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--surface-1);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    cursor: pointer;
-  }
-
-  /* The list rises from the foot, 44% of the screen */
-  .property-location__map.is-full .place-panel {
+  .place-panel {
     top: auto;
     bottom: 0;
     left: 0;
     right: 0;
     width: auto;
-    height: 44svh;
+    height: var(--sheet-h, 204px);
+    max-height: calc(100% - 60px);
     gap: 10px;
-    padding: 16px 8px 8px 16px;
+    padding: 0 8px 8px 16px;
     border: 0;
-    border-radius: var(--r-panel) var(--r-panel) 0 0;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
-    animation: place-sheet-rise 380ms var(--ease-in-out);
+    border-radius: var(--r-panel, 20px) var(--r-panel, 20px) 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.14);
+    animation: none;
+    overflow: hidden;
+    transition: height 320ms var(--ease-in-out);
   }
 
-  .property-location__map.is-full .place-panel__sub {
+  .place-panel.is-dragging {
+    transition: none;
+  }
+
+  .place-sheet__grip {
+    flex: none;
+    display: grid;
+    place-items: center;
+    height: 28px;
+    margin-right: 8px;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .place-sheet__grip span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-edge-strong, rgba(0, 0, 0, 0.25));
+  }
+
+  .place-panel__sub,
+  .place-panel__fold {
     display: none;
   }
 
-  .property-location__map.is-full .place-panel__title {
+  .place-panel__title {
     font-size: 18px;
+  }
+
+  /* Peeking: the heading and the ways to campus; the rest comes with the sheet */
+  .place-panel[data-sheet='peek'] .place-search,
+  .place-panel[data-sheet='peek'] .place-distance,
+  .place-panel[data-sheet='peek'] .place-list,
+  .place-panel[data-sheet='peek'] .place-empty,
+  .place-panel[data-sheet='peek'] .commute__note {
+    display: none;
   }
 
   /* The distances in one row that scrolls sideways */
@@ -677,5 +647,135 @@ body.map-is-full .enquiry-pill {
   from {
     opacity: 0;
     transform: translateY(24px);
+  }
+}
+
+/* ---- Getting to campus (in the list panel) ---- */
+.commute {
+  padding-right: 12px;
+}
+
+.commute__title {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.commute__list {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.commute__list::-webkit-scrollbar {
+  display: none;
+}
+
+.commute__pill {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 168px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-edge);
+  border-radius: 12px;
+  background: var(--surface-white, #fff);
+  text-align: left;
+  font: inherit;
+  color: var(--text-strong);
+  cursor: pointer;
+  transition:
+    border-color 200ms var(--ease-in-out),
+    background-color 200ms var(--ease-in-out);
+}
+
+.commute__pill:hover {
+  border-color: var(--bronze-600);
+}
+
+.commute__pill.is-on {
+  border-color: var(--royal-chocolate-700);
+  background: var(--royal-chocolate-700);
+  color: var(--white);
+}
+
+.commute__name {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.commute__times {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
+.commute__note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+/* ---- Desktop: a contained card, the list a permanent column on its left ---- */
+@media (min-width: 701px) {
+  .property-location__map {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-inline: auto;
+    height: min(780px, 88svh);
+    min-height: 620px;
+    border-radius: var(--r-card, 20px);
+    border: 1px solid var(--line-edge);
+    box-shadow: 0 18px 40px rgba(60, 40, 20, 0.12);
+  }
+
+  .property-location__map::before,
+  .property-location__map::after {
+    display: none;
+  }
+
+  .place-panel {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-width: 0 1px 0 0;
+    border-radius: 0;
+    box-shadow: 8px 0 24px rgba(60, 40, 20, 0.08);
+    animation: none;
+    padding-top: 24px;
+  }
+
+  .place-chips,
+  .property-location__map.has-panel .place-chips {
+    top: 16px;
+  }
+
+  .property-location__map.has-panel .place-chips {
+    left: calc(var(--panel-w) + 16px);
+  }
+
+  .place-fold--show {
+    top: 16px;
+    left: 16px;
+  }
+
+  .property-location__map .property-map .leaflet-top.leaflet-right {
+    top: 72px;
   }
 }

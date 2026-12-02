@@ -1,0 +1,144 @@
+/* Slides up over the brand video as it drifts away (BrandVideo's exit), so it sits above it */
+.life-grid {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-1);
+  padding: clamp(24px, 3vw, 48px) 24px clamp(56px, 7vw, 96px);
+}
+
+.life-grid__head {
+  max-width: 640px;
+  margin: 0 auto clamp(40px, 5vw, 64px);
+  text-align: center;
+}
+
+.life-grid__head .eyebrow {
+  margin: 0 0 14px;
+}
+
+.life-grid__head .display-title em {
+  color: var(--brand-green, #014d42);
+}
+
+.life-grid__lead {
+  margin: 20px auto 0;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-mid);
+}
+
+.life-grid__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.life-grid__col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.life-grid__card {
+  background: var(--surface-white);
+  border-radius: var(--r-card, 16px);
+  padding: clamp(28px, 3vw, 40px);
+}
+
+.life-grid__title {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--brand-green, #014d42);
+}
+
+.life-grid__card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.life-grid__card p + p {
+  margin-top: 16px;
+}
+
+/* The photo fills whatever height the column has left, so the three columns end level */
+.life-grid__photo {
+  flex: 1 1 auto;
+  min-height: 240px;
+  border-radius: var(--r-media, 16px);
+  overflow: hidden;
+  position: relative;
+}
+
+.life-grid__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .life-grid__photo:hover img {
+    transform: scale(1.04);
+  }
+}
+
+html[data-theme='dark'] .life-grid__title,
+html[data-theme='dark'] .life-grid__head .display-title em {
+  color: var(--accent-text);
+}
+
+/* Tablets: two columns would split the trio awkwardly, so the row stays but tighter */
+@media (max-width: 900px) {
+  .life-grid__cols,
+  .life-grid__col {
+    gap: 14px;
+  }
+  .life-grid__title {
+    font-size: 19px;
+  }
+  .life-grid__card p {
+    font-size: 14px;
+  }
+}
+
+/* Phones: one column, each card followed by its photo */
+@media (max-width: 700px) {
+  .life-grid {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .life-grid__lead {
+    font-size: 15px;
+  }
+  .life-grid__cols {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .life-grid__photo {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Morph (LifeSection): the photos stay hidden until the flying copies land on them, and the
+   cards rise in with the flight. --morph runs 0 → 1 with it. */
+.life-grid--morph {
+  --morph: 0;
+}
+
+.life-grid--morph .life-grid__card {
+  --in: clamp(0, calc((var(--morph) - 0.35) / 0.6), 1);
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 36px));
+}

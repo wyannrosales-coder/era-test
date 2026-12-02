@@ -9,20 +9,20 @@
 .map-marker {
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--white);
+  border: 3px solid var(--white);
   border-radius: 50%;
   background: var(--royal-chocolate-700);
   box-shadow:
-    0 3px 5px rgba(0, 0, 0, 0.18),
-    0 10px 9px rgba(0, 0, 0, 0.12);
+    0 2px 4px rgba(0, 0, 0, 0.22),
+    0 10px 14px rgba(0, 0, 0, 0.16);
   transition:
     transform 250ms var(--ease-in-out),
     background-color 250ms var(--ease-in-out);
 }
 
 .map-marker i {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   background: var(--white);
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
@@ -33,6 +33,35 @@
 .map-marker.is-lit {
   background: var(--bronze-700);
   transform: scale(1.2);
+}
+
+/* The chosen place pulses so it can't be missed */
+.map-marker.is-lit::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--bronze-600);
+  animation: map-pulse 1.6s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes map-pulse {
+  from {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-marker.is-lit::after {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 /* Several places close together: a bronze disc with their number */
@@ -287,5 +316,31 @@
 
   .map-popup__photo {
     height: 96px;
+  }
+}
+
+/* Walking-time ring labels */
+.map-ring {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.map-ring span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 253, 248, 0.92);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #6a5028;
+}
+
+/* On a phone the rings are too close together for their labels */
+@media (max-width: 700px) {
+  .map-ring span {
+    display: none;
   }
 }

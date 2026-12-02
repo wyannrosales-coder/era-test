@@ -8,6 +8,8 @@ import pointer from '../../assets/property/location/card-pointer.svg';
 import type { MapPlace } from './propertyContent';
 import type { PlaceExtra } from '../../lib/placePhoto';
 import { cssUrl } from './placeCategories';
+import { warmStyle } from './mapStyle';
+import type { StyleSpecification } from 'maplibre-gl';
 import './PropertyMap.css';
 
 /**
@@ -54,6 +56,8 @@ type PropertyMapProps = {
   /** Each place's Google photo and credit, once looked up (by marker id). */
   extras: Record<string, PlaceExtra>;
   onMarkerClick: (id: string) => void;
+  /** The chosen place: a dashed line from the property to it. */
+  route?: { lat: number; lng: number } | null;
 };
 
 const escape = (text: string) =>
@@ -93,6 +97,7 @@ export default function PropertyMap({
   full = false,
   extras,
   onMarkerClick,
+  route = null,
 }: PropertyMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -158,18 +163,35 @@ export default function PropertyMap({
     new Controls({ position: 'topright' }).addTo(map);
     // The basemap follows the site's light/dark theme
     let dark = isDark();
-    const addBase = () => {
+    const addBase = (warm: StyleSpecification | null) => {
       container.classList.toggle('is-dark-base', dark);
-      return L.maplibreGL({ style: dark ? STYLES.dark : STYLES.light, attribution: ATTRIBUTION } as L.LeafletMaplibreGLOptions & {
+      return L.maplibreGL({ style: warm ?? (dark ? STYLES.dark : STYLES.light), attribution: ATTRIBUTION } as L.LeafletMaplibreGLOptions & {
         attribution: string;
       }).addTo(map);
     };
-    let base = addBase();
-    const theme = new MutationObserver(() => {
-      if (isDark() === dark) return;
+    // Light mode waits for the warm recolour (the plain style if it can't be fetched); dark is drawn at once
+    let base: L.Layer | null = null;
+    let alive = true;
+    const load = () => {
+      base?.remove();
+      base = null;
       dark = isDark();
-      base.remove();
-      base = addBase();
+      if (dark) {
+        base = addBase(null);
+        return;
+      }
+      const wasDark = dark;
+      warmStyle()
+        .then((style) => style, () => null)
+        .then((style) => {
+          if (!alive || isDark() !== wasDark) return;
+          base?.remove();
+          base = addBase(style);
+        });
+    };
+    load();
+    const theme = new MutationObserver(() => {
+      if (isDark() !== dark) load();
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -202,6 +224,7 @@ export default function PropertyMap({
     const ro = new ResizeObserver(() => map.invalidateSize());
     ro.observe(container);
     return () => {
+      alive = false;
       ro.disconnect();
       theme.disconnect();
       map.remove();
@@ -211,6 +234,52 @@ export default function PropertyMap({
       markersRef.current.clear();
     };
   }, [brand, place, address, center]);
+
+  // Walking-time rings around the property (5, 10 and 15 minutes at 75 m a minute)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const group = L.layerGroup().addTo(map);
+    [5, 10, 15].forEach((min) => {
+      const metres = min * 75;
+      L.circle([center.lat, center.lng], {
+        radius: metres,
+        interactive: false,
+        color: '#8a6a3f',
+        weight: 1.2,
+        opacity: 0.55,
+        dashArray: '2 6',
+        fillColor: '#b8966e',
+        fillOpacity: 0.05,
+      }).addTo(group);
+      // A small label at the foot of each ring (the property's card sits above it)
+      const top = L.latLng(center.lat - metres / 111320, center.lng);
+      L.marker(top, {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({ className: 'map-ring', html: `<span>${min} min walk</span>`, iconSize: [0, 0] }),
+      }).addTo(group);
+    });
+    return () => {
+      group.remove();
+    };
+  }, [center]);
+
+  // A dashed line to the chosen place
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !route) return;
+    const line = L.polyline(
+      [
+        [center.lat, center.lng],
+        [route.lat, route.lng],
+      ],
+      { interactive: false, color: '#8a6a3f', weight: 3, opacity: 0.85, dashArray: '2 8', lineCap: 'round' },
+    ).addTo(map);
+    return () => {
+      line.remove();
+    };
+  }, [route, center]);
 
   // The places' markers, gathered into clusters when zoomed out and redrawn on zoom
   useEffect(() => {
@@ -244,9 +313,9 @@ export default function PropertyMap({
             icon: L.divIcon({
               className: `map-marker${lit ? ' is-lit' : ''}`,
               html: `<i style="--icon:${cssUrl(m.icon)}"></i>`,
-              iconSize: [32, 32],
-              iconAnchor: [16, 16],
-              popupAnchor: [0, -18],
+              iconSize: [40, 40],
+              iconAnchor: [20, 20],
+              popupAnchor: [0, -22],
             }),
           })
             .bindPopup(() => popupHtml(m, extrasRef.current[m.id]), {
@@ -268,8 +337,8 @@ export default function PropertyMap({
           icon: L.divIcon({
             className: 'map-cluster',
             html: `<span>${group.length}</span>`,
-            iconSize: [40, 40],
-            iconAnchor: [20, 20],
+            iconSize: [48, 48],
+            iconAnchor: [24, 24],
           }),
         })
           .on('click', () => {
